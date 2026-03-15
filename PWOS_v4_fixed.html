@@ -1,0 +1,1795 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="PWOS">
+<title>PWOS — Personal Wealth Operating System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Noto+Sans+Arabic:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   TOKENS — Bloomberg Dark + Gold Accent
+═══════════════════════════════════════════ */
+:root {
+  --ink:    #050608;
+  --s0:     #080A10;
+  --s1:     #0C0F1A;
+  --s2:     #111525;
+  --s3:     #171C30;
+  --rim:    #1E2438;
+  --rim2:   #252C42;
+  --gold:   #C8A84B;
+  --gold2:  #E8C870;
+  --goldx:  rgba(200,168,75,.1);
+  --goldxx: rgba(200,168,75,.06);
+  --emerald:#10B981;
+  --em-x:   rgba(16,185,129,.1);
+  --rose:   #F43F5E;
+  --ro-x:   rgba(244,63,94,.1);
+  --sky:    #38BDF8;
+  --sky-x:  rgba(56,189,248,.1);
+  --amber:  #F59E0B;
+  --am-x:   rgba(245,158,11,.1);
+  --violet: #8B5CF6;
+  --vi-x:   rgba(139,92,246,.1);
+  --t0:     #F1F3F8;
+  --t1:     #A8B0C8;
+  --t2:     #5A6282;
+  --t3:     #343A52;
+  --ar:     'Noto Sans Arabic', sans-serif;
+  --en:     'Syne', sans-serif;
+  --mono:   'JetBrains Mono', monospace;
+  --r:      10px;
+  --r2:     14px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { scroll-behavior: smooth; }
+body { background: var(--ink); color: var(--t0); font-family: var(--ar); max-width: 480px; margin: 0 auto; min-height: 100vh; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+::-webkit-scrollbar { display: none; }
+
+/* ═══ SETUP SCREEN ═══════════════════════════ */
+#setup {
+  display: none; position: fixed; inset: 0; background: var(--s0);
+  z-index: 2000; overflow-y: auto; padding: 24px 20px 40px;
+}
+.su-wrap { max-width: 400px; margin: 0 auto; }
+.su-brand {
+  text-align: center; margin-bottom: 32px;
+}
+.su-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 72px; height: 72px; border-radius: 20px;
+  background: linear-gradient(135deg, var(--gold), var(--gold2));
+  font-size: 34px; margin-bottom: 14px;
+  box-shadow: 0 8px 32px rgba(200,168,75,.25);
+}
+.su-title { font-family: var(--en); font-size: 22px; font-weight: 800; color: var(--gold); letter-spacing: .03em; }
+.su-sub { font-size: 12px; color: var(--t2); margin-top: 5px; line-height: 1.6; }
+.su-card {
+  background: var(--s1); border: 1px solid var(--rim);
+  border-radius: var(--r2); padding: 16px; margin-bottom: 12px;
+}
+.su-lbl { font-size: 9px; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; margin-bottom: 10px; font-family: var(--en); }
+.su-inp {
+  width: 100%; background: var(--s0); border: 1.5px solid var(--rim2);
+  border-radius: var(--r); padding: 12px 14px; color: var(--t0);
+  font-family: var(--mono); font-size: 12px; direction: ltr; outline: none;
+  transition: border-color .2s;
+}
+.su-inp:focus { border-color: var(--gold); }
+.su-hint { font-size: 10px; color: var(--t2); direction: ltr; margin-top: 7px; line-height: 1.8; }
+.su-step { display: flex; gap: 7px; padding: 2px 0; }
+.sn { color: var(--sky); font-weight: 600; width: 14px; flex-shrink: 0; }
+.su-btn {
+  width: 100%; margin-top: 8px;
+  background: linear-gradient(135deg, var(--gold), var(--gold2));
+  border: none; border-radius: var(--r); padding: 15px;
+  color: var(--ink); font-weight: 800; font-size: 14px;
+  cursor: pointer; font-family: var(--en); letter-spacing: .05em;
+}
+#su-err { text-align: center; font-size: 11px; color: var(--rose); min-height: 16px; margin-top: 8px; }
+
+/* ═══ SPLASH ═════════════════════════════════ */
+#splash {
+  position: fixed; inset: 0; background: var(--s0);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  z-index: 1999; transition: opacity .5s;
+}
+#splash.out { opacity: 0; pointer-events: none; }
+.sp-logo {
+  width: 80px; height: 80px; border-radius: 22px;
+  background: linear-gradient(135deg, var(--gold), var(--gold2));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 38px; margin-bottom: 20px;
+  box-shadow: 0 0 60px rgba(200,168,75,.3);
+  animation: logoPulse 2s ease infinite;
+}
+@keyframes logoPulse {
+  0%,100% { box-shadow: 0 0 40px rgba(200,168,75,.25); }
+  50%      { box-shadow: 0 0 80px rgba(200,168,75,.5); }
+}
+.sp-name { font-family: var(--en); font-size: 13px; letter-spacing: .25em; color: var(--gold); text-transform: uppercase; margin-bottom: 4px; }
+.sp-sub { font-size: 16px; font-weight: 600; color: var(--t0); margin-bottom: 36px; }
+.sp-steps { width: 250px; }
+.sst { display: flex; align-items: center; gap: 10px; padding: 6px 0; font-size: 11px; color: var(--t3); transition: color .3s; }
+.sst.done { color: var(--emerald); }
+.sst.live { color: var(--gold); }
+.sst-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--s3); flex-shrink: 0; transition: background .3s; }
+.sst.done .sst-dot { background: var(--emerald); }
+.sst.live .sst-dot { background: var(--gold); animation: blink 1s ease infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.2} }
+
+/* ═══ TOP BAR ════════════════════════════════ */
+.topbar {
+  background: var(--s1); border-bottom: 1px solid var(--rim);
+  padding: 11px 16px 9px; position: sticky; top: 0; z-index: 100;
+}
+.tb-row1 { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; }
+.tb-system { font-family: var(--en); font-size: 8px; letter-spacing: .2em; text-transform: uppercase; color: var(--t3); margin-bottom: 2px; }
+.tb-value { font-family: var(--mono); font-size: 26px; font-weight: 600; letter-spacing: -.5px; }
+.tb-live { display: flex; align-items: center; gap: 5px; margin-top: 3px; }
+.pulse-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--emerald); animation: blink 2s ease infinite; }
+.tb-chg { font-family: var(--mono); font-size: 10px; }
+.tb-right { text-align: left; }
+.tb-pct { font-family: var(--mono); font-size: 18px; font-weight: 600; color: var(--gold); }
+.tb-goal-lbl { font-size: 8px; color: var(--t2); margin-top: 2px; letter-spacing: .03em; }
+.tb-clock { font-family: var(--mono); font-size: 11px; color: var(--t2); margin-top: 3px; }
+.prog-rail { background: var(--s3); height: 3px; border-radius: 2px; overflow: hidden; margin-top: 7px; }
+.prog-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold2)); border-radius: 2px; transition: width 1s cubic-bezier(.4,0,.2,1); }
+.prog-labels { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 8px; color: var(--t3); margin-top: 3px; }
+
+/* ═══ NAV TABS ═══════════════════════════════ */
+.nav {
+  display: flex; background: var(--s1); border-bottom: 1px solid var(--rim);
+  position: sticky; top: 79px; z-index: 90; overflow-x: auto;
+}
+.nav-tab {
+  flex: 1; min-width: 52px; padding: 8px 2px 7px;
+  background: none; border: none; color: var(--t3); font-family: var(--ar);
+  font-size: 7px; display: flex; flex-direction: column; align-items: center;
+  gap: 2px; cursor: pointer; white-space: nowrap; transition: color .2s;
+  letter-spacing: .02em;
+}
+.nav-tab.on { color: var(--gold); }
+.nav-icon { font-size: 15px; }
+.nav-pip { width: 16px; height: 2px; border-radius: 1px; background: var(--gold); display: none; margin-top: 1px; }
+.nav-tab.on .nav-pip { display: block; }
+
+/* ═══ PAGES ══════════════════════════════════ */
+.page { display: none; padding: 14px 14px 52px; }
+.page.on { display: block; animation: pageIn .18s ease; }
+@keyframes pageIn { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:translateY(0)} }
+.page-hd { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.page-title { font-family: var(--en); font-size: 14px; font-weight: 700; letter-spacing: .03em; color: var(--t0); }
+.page-sub { font-size: 9px; color: var(--t2); margin-top: 2px; }
+
+/* ═══ CARD ═══════════════════════════════════ */
+.card {
+  background: var(--s1); border: 1px solid var(--rim);
+  border-radius: var(--r2); padding: 13px; margin-bottom: 10px;
+}
+.card-hd { display: flex; justify-content: space-between; align-items: center; margin-bottom: 11px; }
+.c-lbl { font-family: var(--en); font-size: 8px; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; color: var(--t2); }
+
+/* ═══ MARKET STATUS BAR ══════════════════════ */
+.mkt-bar { display: flex; gap: 6px; margin-bottom: 10px; overflow-x: auto; padding-bottom: 2px; }
+.mkt-tag {
+  flex-shrink: 0; display: flex; align-items: center; gap: 5px;
+  background: var(--s2); border: 1px solid var(--rim);
+  border-radius: 7px; padding: 5px 10px;
+}
+.mkt-dot { width: 5px; height: 5px; border-radius: 50%; }
+.mkt-dot.open { background: var(--emerald); animation: blink 2s ease infinite; }
+.mkt-dot.closed { background: var(--t3); }
+.mkt-lbl { font-size: 9px; color: var(--t1); font-family: var(--mono); }
+
+/* ═══ PRICE REFRESH BAR ══════════════════════ */
+.refresh-bar {
+  background: var(--s2); border: 1px solid var(--rim); border-radius: var(--r);
+  padding: 9px 13px; margin-bottom: 10px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.rb-left { display: flex; align-items: center; gap: 7px; }
+.rb-status { font-size: 10px; font-weight: 500; }
+.rb-time { font-family: var(--mono); font-size: 9px; color: var(--t2); }
+.rb-btn {
+  background: var(--em-x); border: 1px solid rgba(16,185,129,.2);
+  border-radius: 6px; padding: 4px 11px; color: var(--emerald);
+  font-size: 9px; font-weight: 600; cursor: pointer; font-family: var(--en);
+  letter-spacing: .05em; transition: background .2s;
+}
+.rb-btn:active { background: rgba(16,185,129,.2); }
+
+/* ═══ KPI GRID ═══════════════════════════════ */
+.kgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.kpi {
+  background: var(--s1); border: 1px solid var(--rim);
+  border-radius: var(--r); padding: 12px;
+}
+.kpi-l { font-size: 9px; color: var(--t2); margin-bottom: 4px; }
+.kpi-v { font-family: var(--mono); font-size: 15px; font-weight: 600; }
+.kpi-s { font-size: 9px; color: var(--t2); margin-top: 3px; }
+.status-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  border-radius: 5px; padding: 3px 8px; font-size: 9px; font-weight: 600;
+  font-family: var(--en); letter-spacing: .04em;
+}
+.chip-on  { background: var(--em-x); color: var(--emerald); border: 1px solid rgba(16,185,129,.2); }
+.chip-warn{ background: var(--am-x); color: var(--amber);   border: 1px solid rgba(245,158,11,.2); }
+.chip-off { background: var(--ro-x); color: var(--rose);    border: 1px solid rgba(244,63,94,.2); }
+
+/* ═══ MOVERS ════════════════════════════════ */
+.mover { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--s3); }
+.mover:last-child { border-bottom: none; }
+.mv-l { display: flex; align-items: center; gap: 9px; }
+.mv-flag { font-size: 19px; }
+.mv-sym { font-family: var(--mono); font-size: 11px; font-weight: 600; }
+.mv-name { font-size: 9px; color: var(--t2); margin-top: 1px; }
+.mv-tags { display: flex; gap: 4px; margin-top: 2px; }
+.mv-strat { font-size: 7px; padding: 1px 5px; border-radius: 3px; }
+.mv-pct { font-family: var(--mono); font-size: 13px; font-weight: 600; }
+.mv-price { font-family: var(--mono); font-size: 9px; color: var(--t2); margin-top: 1px; text-align: left; }
+
+/* ═══ RETIREMENT PAGE ════════════════════════ */
+.gap-hero {
+  background: linear-gradient(135deg, var(--s2), var(--s3));
+  border: 1px solid var(--rim2); border-radius: var(--r2);
+  padding: 18px; margin-bottom: 10px; text-align: center;
+  position: relative; overflow: hidden;
+}
+.gap-hero::before {
+  content: ''; position: absolute; top: -30px; right: -30px;
+  width: 120px; height: 120px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(200,168,75,.08), transparent 70%);
+}
+.gap-num { font-family: var(--mono); font-size: 34px; font-weight: 600; color: var(--rose); letter-spacing: -1px; }
+.gap-lbl { font-size: 9px; color: var(--t2); margin-top: 4px; letter-spacing: .04em; }
+.gap-meta { display: flex; justify-content: center; gap: 16px; margin-top: 11px; font-size: 10px; color: var(--t2); }
+.gap-meta span b { font-family: var(--mono); color: var(--t0); font-weight: 500; }
+.scenarios { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px; margin-bottom: 10px; }
+.sc {
+  background: var(--s1); border: 1px solid var(--rim); border-radius: var(--r);
+  padding: 10px 8px; text-align: center;
+}
+.sc-ico { font-size: 16px; margin-bottom: 4px; }
+.sc-lbl { font-size: 8px; color: var(--t2); margin-bottom: 5px; font-family: var(--en); }
+.sc-rate { font-family: var(--mono); font-size: 13px; font-weight: 600; }
+.sc-yrs { font-size: 9px; color: var(--t2); margin-top: 2px; font-family: var(--mono); }
+.sc-v { font-family: var(--mono); font-size: 10px; margin-top: 4px; font-weight: 600; }
+.impact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.impact-card { background: var(--s1); border: 1px solid var(--rim); border-radius: var(--r); padding: 12px; }
+.ic-l { font-size: 9px; color: var(--t2); margin-bottom: 5px; }
+.ic-v { font-family: var(--mono); font-size: 15px; font-weight: 600; color: var(--emerald); }
+.ic-s { font-size: 9px; color: var(--t2); margin-top: 3px; }
+.income-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--s3); font-size: 11px; }
+.income-row:last-child { border-bottom: none; font-weight: 600; font-size: 12px; }
+.income-row .ir-v { font-family: var(--mono); font-weight: 500; }
+
+/* ═══ ALLOCATION PAGE ════════════════════════ */
+.alloc-row { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--s3); }
+.alloc-row:last-child { border-bottom: none; }
+.alloc-ico { width: 26px; text-align: center; font-size: 14px; }
+.alloc-name { font-size: 10px; color: var(--t1); flex: 1; }
+.alloc-rail { width: 88px; height: 3px; background: var(--s3); border-radius: 2px; overflow: hidden; }
+.alloc-fill { height: 100%; border-radius: 2px; transition: width .7s; }
+.alloc-cur { font-family: var(--mono); font-size: 10px; font-weight: 600; width: 36px; text-align: right; }
+.alloc-tgt { font-family: var(--mono); font-size: 8px; color: var(--t3); width: 28px; text-align: right; }
+.alloc-delta { font-family: var(--mono); font-size: 8px; width: 28px; text-align: right; }
+.rebal-card {
+  background: var(--s1); border: 1px solid var(--rim); border-radius: var(--r);
+  padding: 11px; margin-bottom: 7px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.rebal-action { font-size: 11px; font-weight: 600; }
+.rebal-desc { font-size: 9px; color: var(--t2); margin-top: 2px; }
+.rebal-chip { font-family: var(--mono); font-size: 10px; font-weight: 700; padding: 3px 9px; border-radius: 5px; }
+
+/* ═══ POSITIONS PAGE ════════════════════════ */
+.position-card {
+  background: var(--s1); border: 1px solid var(--rim); border-radius: var(--r2);
+  padding: 12px; margin-bottom: 8px; transition: border-color .2s;
+}
+.pos-top { display: flex; justify-content: space-between; align-items: flex-start; }
+.pos-left { display: flex; align-items: center; gap: 10px; }
+.pos-flag { font-size: 20px; }
+.pos-sym { font-family: var(--mono); font-size: 12px; font-weight: 600; }
+.pos-name { font-size: 9px; color: var(--t2); margin-top: 1px; }
+.pos-live { font-family: var(--mono); font-size: 8px; color: var(--sky); margin-top: 2px; }
+.pos-strat { font-size: 7px; font-weight: 700; padding: 1px 6px; border-radius: 3px; margin-top: 2px; display: inline-block; font-family: var(--en); letter-spacing: .03em; }
+.pos-right { text-align: left; }
+.pos-val { font-family: var(--mono); font-size: 14px; font-weight: 600; }
+.pos-pct { font-family: var(--mono); font-size: 11px; font-weight: 600; margin-top: 2px; }
+.pos-wgt { font-size: 8px; color: var(--t2); margin-top: 2px; }
+.pos-bot { display: flex; justify-content: space-between; align-items: center; margin-top: 9px; padding-top: 9px; border-top: 1px solid var(--rim); }
+.pos-det { font-family: var(--mono); font-size: 9px; color: var(--t2); }
+.pos-edit-inp { background: var(--s0); border: 1px solid var(--rim2); border-radius: 5px; padding: 3px 7px; color: var(--gold); font-family: var(--mono); font-size: 11px; width: 82px; }
+.pos-save { background: var(--emerald); border: none; border-radius: 5px; padding: 3px 8px; color: var(--ink); font-size: 10px; font-weight: 700; cursor: pointer; margin-left: 4px; }
+.pos-del { background: none; border: 1px solid var(--rim); border-radius: 5px; padding: 3px 8px; color: var(--t2); font-size: 10px; cursor: pointer; }
+.pos-bar { height: 2px; background: var(--s3); border-radius: 1px; margin-top: 7px; overflow: hidden; }
+.pos-bar-fill { height: 100%; border-radius: 1px; transition: width .6s; }
+.add-form { background: var(--s2); border: 1px solid var(--rim2); border-radius: var(--r2); padding: 14px; margin-bottom: 10px; display: none; }
+.add-form.on { display: block; animation: pageIn .2s ease; }
+.fg2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 8px; }
+.fi { background: var(--s0); border: 1px solid var(--rim); border-radius: var(--r); padding: 9px 11px; color: var(--t0); font-size: 12px; font-family: var(--ar); width: 100%; outline: none; transition: border-color .2s; }
+.fi:focus { border-color: var(--gold); }
+.fi::placeholder { color: var(--t3); }
+.type-btns { display: flex; gap: 5px; margin-bottom: 8px; }
+.tyb { flex: 1; background: none; border: 1px solid var(--rim); border-radius: 7px; padding: 7px; font-size: 17px; cursor: pointer; transition: background .2s; }
+.tyb.on { background: var(--s3); border-color: var(--rim2); }
+.fi-note { font-size: 9px; color: var(--t2); margin-bottom: 8px; }
+.add-submit { background: linear-gradient(135deg, var(--emerald), #0D9488); border: none; border-radius: var(--r); padding: 11px; color: var(--ink); font-weight: 700; font-size: 13px; cursor: pointer; font-family: var(--en); width: 100%; letter-spacing: .03em; }
+
+/* ═══ RISK PAGE ══════════════════════════════ */
+.risk-hero {
+  background: var(--s2); border: 1px solid var(--rim); border-radius: var(--r2);
+  padding: 16px; margin-bottom: 10px; text-align: center;
+}
+.risk-score-num { font-family: var(--en); font-size: 44px; font-weight: 800; line-height: 1; }
+.risk-score-lbl { font-family: var(--en); font-size: 12px; font-weight: 700; margin-top: 4px; letter-spacing: .05em; }
+.risk-score-sub { font-size: 9px; color: var(--t2); margin-top: 3px; }
+.risk-item {
+  background: var(--s1); border: 1px solid var(--rim); border-radius: var(--r);
+  padding: 10px 12px; margin-bottom: 6px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.ri-name { font-size: 11px; font-weight: 500; margin-bottom: 2px; }
+.ri-desc { font-size: 9px; color: var(--t2); }
+.ri-chip { font-family: var(--en); font-size: 8px; font-weight: 700; padding: 3px 8px; border-radius: 4px; letter-spacing: .04em; }
+.ri-low  { background: var(--em-x); color: var(--emerald); }
+.ri-med  { background: var(--am-x); color: var(--amber); }
+.ri-high { background: var(--ro-x); color: var(--rose); }
+.sentiment-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+
+/* ═══ OPPORTUNITIES PAGE ════════════════════ */
+.opp-card {
+  background: var(--s1); border: 1px solid var(--rim); border-radius: var(--r2);
+  padding: 13px; margin-bottom: 8px; border-left: 3px solid var(--emerald);
+  transition: border-color .2s;
+}
+.opp-card.sell { border-left-color: var(--rose); }
+.opp-card.hold { border-left-color: var(--amber); }
+.oc-hd { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; }
+.oc-sym { font-family: var(--mono); font-size: 13px; font-weight: 600; }
+.oc-name { font-size: 9px; color: var(--t2); margin-top: 2px; }
+.oc-strat-badge { font-size: 7px; font-weight: 700; padding: 1px 6px; border-radius: 3px; margin-top: 3px; display: inline-block; font-family: var(--en); }
+.oc-badges { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+.sig-chip { font-family: var(--en); font-size: 9px; font-weight: 700; padding: 3px 9px; border-radius: 4px; letter-spacing: .04em; }
+.sig-buy  { background: var(--em-x); color: var(--emerald); }
+.sig-sell { background: var(--ro-x); color: var(--rose); }
+.sig-hold { background: var(--am-x); color: var(--amber); }
+.urg-chip { font-size: 7px; padding: 2px 6px; border-radius: 3px; background: var(--s3); color: var(--t2); font-family: var(--en); }
+.oc-title { font-size: 11px; font-weight: 600; direction: rtl; margin-bottom: 5px; color: var(--t0); }
+.oc-levels { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; margin: 7px 0; }
+.oc-lv { background: var(--s2); border-radius: 6px; padding: 6px 7px; text-align: center; }
+.oc-ll { font-size: 8px; color: var(--t2); margin-bottom: 2px; font-family: var(--en); }
+.oc-lv-v { font-family: var(--mono); font-size: 11px; font-weight: 600; }
+.oc-reason { font-size: 10px; color: var(--t1); line-height: 1.7; direction: rtl; margin-top: 5px; }
+.oc-goal { font-size: 9px; color: var(--sky); margin-top: 5px; direction: rtl; }
+.cf-row { font-size: 8px; color: var(--t2); margin-top: 6px; font-family: var(--en); }
+.cf-rail { height: 2px; background: var(--s3); border-radius: 1px; margin-top: 3px; overflow: hidden; }
+.cf-fill { height: 100%; border-radius: 1px; background: linear-gradient(90deg, var(--amber), var(--emerald)); }
+
+/* ═══ AI PAGE ════════════════════════════════ */
+.chat-wrap { display: flex; flex-direction: column; height: calc(100vh - 300px); min-height: 240px; }
+.chat-msgs { flex: 1; overflow-y: auto; margin-bottom: 8px; }
+.chat-empty { text-align: center; padding: 30px 16px; color: var(--t3); }
+.msg { margin-bottom: 8px; display: flex; flex-direction: column; }
+.msg.u { align-items: flex-start; }
+.msg.a { align-items: flex-end; }
+.bbl { max-width: 90%; padding: 10px 13px; border-radius: 11px; font-size: 13px; line-height: 1.8; direction: rtl; }
+.msg.u .bbl { background: rgba(56,189,248,.08); border: 1px solid rgba(56,189,248,.15); color: #93C5FD; }
+.msg.a .bbl { background: var(--s2); border: 1px solid var(--rim); color: var(--t0); }
+.qrow { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; }
+.qpill {
+  background: var(--s2); border: 1px solid var(--rim); border-radius: 20px;
+  padding: 6px 12px; color: var(--t2); font-size: 10px; white-space: nowrap;
+  cursor: pointer; flex-shrink: 0; font-family: var(--ar); transition: all .2s;
+}
+.qpill:active { border-color: var(--gold); color: var(--gold); }
+.chat-input-row { display: flex; gap: 7px; }
+.chat-inp {
+  flex: 1; background: var(--s1); border: 1px solid var(--rim); border-radius: var(--r);
+  padding: 10px 13px; color: var(--t0); font-size: 13px; direction: rtl;
+  font-family: var(--ar); outline: none; transition: border-color .2s;
+}
+.chat-inp:focus { border-color: var(--violet); }
+.chat-send { background: var(--violet); border: none; border-radius: var(--r); padding: 10px 14px; color: #fff; font-size: 15px; cursor: pointer; }
+
+/* ═══ SETTINGS PAGE ══════════════════════════ */
+.inp {
+  width: 100%; background: var(--s0); border: 1px solid var(--rim); border-radius: var(--r);
+  padding: 10px 12px; color: var(--t0); font-family: var(--mono); font-size: 12px;
+  direction: ltr; margin-bottom: 4px; outline: none; transition: border-color .2s;
+}
+.inp:focus { border-color: var(--gold); }
+.inp::placeholder { color: var(--t3); }
+.ilbl { font-family: var(--en); font-size: 9px; color: var(--t2); margin-bottom: 4px; direction: ltr; letter-spacing: .05em; }
+.ihnt { font-size: 9px; color: var(--t3); margin-bottom: 10px; direction: ltr; line-height: 1.6; }
+.btn-prim { width: 100%; background: linear-gradient(135deg, var(--emerald), #0D9488); border: none; border-radius: var(--r); padding: 12px; color: var(--ink); font-weight: 700; font-size: 13px; cursor: pointer; font-family: var(--en); margin-bottom: 8px; letter-spacing: .03em; }
+.btn-sec { width: 100%; background: var(--s1); border: 1px solid var(--rim); border-radius: var(--r); padding: 11px 13px; color: var(--t0); font-size: 12px; text-align: right; margin-bottom: 7px; cursor: pointer; font-family: var(--ar); }
+.sbox { padding: 10px 12px; border-radius: var(--r); font-size: 11px; text-align: center; margin-top: 8px; }
+.s-ok  { background: var(--em-x); color: var(--emerald); border: 1px solid rgba(16,185,129,.2); }
+.s-err { background: var(--ro-x); color: var(--rose);    border: 1px solid rgba(244,63,94,.2); }
+.s-inf { background: var(--am-x); color: var(--amber);   border: 1px solid rgba(245,158,11,.2); }
+.cloud-step { display: flex; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--s3); font-size: 10px; color: var(--t1); line-height: 1.6; }
+.cloud-step:last-child { border-bottom: none; }
+.cn { color: var(--sky); font-weight: 700; flex-shrink: 0; width: 14px; font-family: var(--mono); }
+.pe-row { display: flex; align-items: center; gap: 7px; padding: 6px 0; border-bottom: 1px solid var(--s3); }
+.pe-row:last-child { border-bottom: none; }
+.pe-inp { width: 85px; background: var(--s0); border: 1px solid var(--rim); border-radius: 6px; padding: 4px 8px; color: var(--gold); font-family: var(--mono); font-size: 11px; }
+
+/* ═══ ACT LOG ════════════════════════════════ */
+.act-entry { display: flex; gap: 7px; padding: 4px 0; border-bottom: 1px solid var(--s3); font-size: 9px; }
+.act-entry:last-child { border-bottom: none; }
+.act-t { font-family: var(--mono); color: var(--t3); flex-shrink: 0; width: 36px; }
+
+/* ═══ SECTION DIVIDER ════════════════════════ */
+.sdiv { display: flex; align-items: center; gap: 8px; margin: 14px 0 9px; }
+.sline { flex: 1; height: 1px; background: var(--rim); }
+.slbl { font-family: var(--en); font-size: 8px; letter-spacing: .12em; text-transform: uppercase; color: var(--t3); white-space: nowrap; }
+
+/* ═══ GHOST BUTTON ═══════════════════════════ */
+.btn-ghost {
+  background: none; border: 1px solid var(--rim); border-radius: 7px;
+  padding: 5px 11px; color: var(--t2); font-size: 10px; cursor: pointer;
+  font-family: var(--en); transition: border-color .2s, color .2s; letter-spacing: .03em;
+}
+.btn-ghost:active { border-color: var(--gold); color: var(--gold); }
+.spin { animation: spin 1s linear infinite; display: inline-block; }
+@keyframes spin { from{transform:rotate(0)} to{transform:rotate(360deg)} }
+
+/* ═══ EDIT MODAL ════════════════════════════════ */
+.modal-overlay {
+  display: none; position: fixed; inset: 0; background: rgba(0,0,0,.7);
+  z-index: 500; align-items: center; justify-content: center; padding: 20px;
+}
+.modal-overlay.on { display: flex; }
+.modal {
+  background: var(--s1); border: 1px solid var(--rim2); border-radius: var(--r2);
+  padding: 18px; width: 100%; max-width: 420px; max-height: 90vh; overflow-y: auto;
+  animation: pageIn .2s ease;
+}
+.modal-hd {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--rim);
+}
+.modal-title { font-family: var(--en); font-size: 14px; font-weight: 700; color: var(--gold); letter-spacing:.03em; }
+.modal-close { background: none; border: 1px solid var(--rim); border-radius: 6px; padding: 4px 10px; color: var(--t2); cursor: pointer; font-size: 12px; }
+.modal-field { margin-bottom: 11px; }
+.modal-lbl { font-size: 10px; color: var(--t2); margin-bottom: 4px; font-family: var(--en); letter-spacing:.04em; display: flex; align-items: center; justify-content: space-between; }
+.modal-inp { width: 100%; background: var(--s0); border: 1.5px solid var(--rim); border-radius: var(--r); padding: 10px 12px; color: var(--t0); font-family: var(--mono); font-size: 13px; outline: none; transition: border-color .2s; }
+.modal-inp:focus { border-color: var(--gold); }
+.modal-inp::placeholder { color: var(--t3); }
+.modal-sel { width: 100%; background: var(--s0); border: 1.5px solid var(--rim); border-radius: var(--r); padding: 10px 12px; color: var(--t0); font-family: var(--ar); font-size: 13px; outline: none; }
+.modal-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+.modal-save { background: linear-gradient(135deg, var(--emerald), #0D9488); border: none; border-radius: var(--r); padding: 12px; color: var(--ink); font-weight: 700; font-size: 13px; cursor: pointer; font-family: var(--en); }
+.modal-del { background: var(--ro-x); border: 1px solid rgba(244,63,94,.3); border-radius: var(--r); padding: 12px; color: var(--rose); font-weight: 700; font-size: 13px; cursor: pointer; font-family: var(--en); }
+.type-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+.type-opt { background: none; border: 1px solid var(--rim); border-radius: 7px; padding: 8px 4px; font-size: 18px; cursor: pointer; text-align: center; transition: all .2s; }
+.type-opt.on { background: var(--s3); border-color: var(--gold); }
+
+</style>
+</head>
+<body>
+
+<!-- ════ SETUP SCREEN ════ -->
+<div id="setup">
+  <div class="su-wrap">
+    <div class="su-brand">
+      <div class="su-badge">💰</div>
+      <div class="su-title">PERSONAL WEALTH OS</div>
+      <div class="su-sub">أدخل مفاتيح API مرة واحدة — تُحفظ على جهازك</div>
+    </div>
+
+    <div class="su-card" style="border-color:rgba(200,168,75,.3)">
+      <div class="su-lbl" style="color:var(--gold)">🤖 Anthropic — AI Engine</div>
+      <input id="su-ant" class="su-inp" placeholder="sk-ant-api03-..." autocomplete="off">
+      <div class="su-hint">
+        <div class="su-step"><span class="sn">1</span>console.anthropic.com → API Keys → Create Key</div>
+        <div class="su-step"><span class="sn">2</span>Copy the key and paste above</div>
+      </div>
+    </div>
+
+    <div class="su-card" style="border-color:rgba(56,189,248,.3)">
+      <div class="su-lbl" style="color:var(--sky)">📈 Twelve Data — Live Prices</div>
+      <input id="su-td" class="su-inp" placeholder="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" autocomplete="off">
+      <div class="su-hint">
+        <div class="su-step"><span class="sn">1</span>twelvedata.com → My Account → API Keys</div>
+        <div class="su-step"><span class="sn">2</span>Copy your Pro API Key</div>
+      </div>
+    </div>
+
+    <div class="su-card">
+      <div class="su-lbl" style="color:var(--t2)">📧 Gmail (اختياري)</div>
+      <input id="su-em" class="su-inp" type="email" placeholder="majed@gmail.com" style="font-family:var(--ar)">
+    </div>
+
+    <button class="su-btn" onclick="finishSetup()">🚀 ابدأ PWOS</button>
+    <div id="su-err"></div>
+  </div>
+</div>
+
+<!-- ════ SPLASH ════ -->
+<div id="splash">
+  <div class="sp-logo">💰</div>
+  <div class="sp-name">Personal Wealth OS</div>
+  <div class="sp-sub">محفظة ماجد العقاص</div>
+  <div class="sp-steps">
+    <div class="sst" id="ss1"><div class="sst-dot"></div>Loading portfolio data</div>
+    <div class="sst" id="ss2"><div class="sst-dot"></div>Fetching live prices — Twelve Data</div>
+    <div class="sst" id="ss3"><div class="sst-dot"></div>Running Risk Engine</div>
+    <div class="sst" id="ss4"><div class="sst-dot"></div>Generating AI opportunities</div>
+    <div class="sst" id="ss5"><div class="sst-dot"></div>System ready</div>
+  </div>
+</div>
+
+<!-- ════ TOP BAR ════ -->
+<div class="topbar">
+  <div class="tb-row1">
+    <div>
+      <div class="tb-system">PWOS · MAJED AL-AKKAS</div>
+      <div class="tb-value" id="hV">—</div>
+      <div class="tb-live">
+        <span class="pulse-dot"></span>
+        <span style="font-size:8px;color:var(--emerald);font-family:var(--en);letter-spacing:.05em" id="liveLabel">LIVE</span>
+        <span class="tb-chg" id="hChg" style="color:var(--t2)">—</span>
+      </div>
+    </div>
+    <div class="tb-right">
+      <div class="tb-pct" id="hPct">—%</div>
+      <div class="tb-goal-lbl">of Goal 20M SAR</div>
+      <div class="tb-clock" id="hClk">—</div>
+    </div>
+  </div>
+  <div class="prog-rail"><div class="prog-fill" id="hBar" style="width:0%"></div></div>
+  <div class="prog-labels"><span>0</span><span id="hBarM" style="color:var(--gold)">—</span><span>20M</span></div>
+</div>
+
+<!-- ════ NAV ════ -->
+<div class="nav">
+  <button class="nav-tab on" onclick="nav('home')"><span class="nav-icon">📊</span><span>Overview</span><div class="nav-pip"></div></button>
+  <button class="nav-tab" onclick="nav('retire')"><span class="nav-icon">🎯</span><span>Retirement</span><div class="nav-pip"></div></button>
+  <button class="nav-tab" onclick="nav('alloc')"><span class="nav-icon">📐</span><span>Allocation</span><div class="nav-pip"></div></button>
+  <button class="nav-tab" onclick="nav('pos')"><span class="nav-icon">💼</span><span>Positions</span><div class="nav-pip"></div></button>
+  <button class="nav-tab" onclick="nav('risk')"><span class="nav-icon">⚡</span><span>Risk</span><div class="nav-pip"></div></button>
+  <button class="nav-tab" onclick="nav('opps')"><span class="nav-icon">🔍</span><span>Opportunities</span><div class="nav-pip"></div></button>
+  <button class="nav-tab" onclick="nav('ai')"><span class="nav-icon">🤖</span><span>AI Advisor</span><div class="nav-pip"></div></button>
+  <button class="nav-tab" onclick="nav('set')"><span class="nav-icon">⚙️</span><span>Settings</span><div class="nav-pip"></div></button>
+</div>
+
+<!-- ════════════ PAGE: OVERVIEW ════════════ -->
+<div id="pg-home" class="page on">
+  <div class="refresh-bar">
+    <div class="rb-left">
+      <span class="pulse-dot"></span>
+      <span class="rb-status" id="priceStatus" style="color:var(--t2)">Initializing...</span>
+      <span class="rb-time" id="priceTime"></span>
+    </div>
+    <button class="rb-btn" onclick="fetchPrices(true)">↻ REFRESH</button>
+  </div>
+  <div id="priceErr" style="display:none;font-size:9px;color:var(--rose);margin-top:5px;padding:0 2px"></div>
+</div>
+
+  <div class="mkt-bar" id="mktBar"></div>
+
+  <div class="kgrid">
+    <div class="kpi">
+      <div class="kpi-l">Total P&L</div>
+      <div class="kpi-v" id="kPnl">—</div>
+      <div class="kpi-s" id="kPnlP">—</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-l">Today's Change</div>
+      <div class="kpi-v" id="kDay">—</div>
+      <div class="kpi-s" id="kDayP">—</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-l">Monthly Income (est.)</div>
+      <div class="kpi-v" id="kIncome" style="color:var(--gold)">—</div>
+      <div class="kpi-s">at 6% withdrawal rate</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-l">Track Status</div>
+      <div class="kpi-v" id="kStatus">—</div>
+      <div class="kpi-s" id="kStatusS">—</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd">
+      <div class="c-lbl">Top Movers</div>
+      <div style="font-size:8px;color:var(--t3)" id="moverSrc">—</div>
+    </div>
+    <div id="moversEl">—</div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:10px">
+    <button onclick="nav('retire')" style="background:var(--goldxx);border:1px solid rgba(200,168,75,.15);border-radius:var(--r);padding:10px 4px;font-size:9px;cursor:pointer;font-family:var(--ar);color:var(--gold);text-align:center">🎯<br>التقاعد</button>
+    <button onclick="nav('alloc')" style="background:var(--sky-x);border:1px solid rgba(56,189,248,.15);border-radius:var(--r);padding:10px 4px;font-size:9px;cursor:pointer;font-family:var(--ar);color:var(--sky);text-align:center">📐<br>التوزيع</button>
+    <button onclick="nav('risk')" style="background:var(--ro-x);border:1px solid rgba(244,63,94,.15);border-radius:var(--r);padding:10px 4px;font-size:9px;cursor:pointer;font-family:var(--ar);color:var(--rose);text-align:center">⚡<br>المخاطر</button>
+    <button onclick="nav('opps')" style="background:var(--em-x);border:1px solid rgba(16,185,129,.15);border-radius:var(--r);padding:10px 4px;font-size:9px;cursor:pointer;font-family:var(--ar);color:var(--emerald);text-align:center">🔍<br>الفرص</button>
+  </div>
+
+  <div class="card">
+    <div class="c-lbl" style="margin-bottom:8px">Activity Log</div>
+    <div id="actLog" style="font-size:9px;color:var(--t3)">—</div>
+  </div>
+</div>
+
+<!-- ════════════ PAGE: RETIREMENT ════════════ -->
+<div id="pg-retire" class="page">
+  <div class="page-hd">
+    <div><div class="page-title">Retirement Gap</div><div class="page-sub">فجوة التقاعد والسيناريوهات</div></div>
+  </div>
+
+  <div class="gap-hero">
+    <div style="font-family:var(--en);font-size:9px;letter-spacing:.15em;color:var(--t2);text-transform:uppercase;margin-bottom:8px">Remaining Gap to Goal</div>
+    <div class="gap-num" id="gapNum">—</div>
+    <div class="gap-lbl">target: 20,000,000 SAR</div>
+    <div class="gap-meta">
+      <span>Current: <b id="gapCur">—</b></span>
+      <span>Required return: <b id="gapReq" style="color:var(--amber)">—%</b></span>
+    </div>
+  </div>
+
+  <div class="scenarios">
+    <div class="sc" style="border-color:rgba(244,63,94,.25)">
+      <div class="sc-ico">🐻</div>
+      <div class="sc-lbl">CONSERVATIVE</div>
+      <div class="sc-rate" style="color:var(--rose)">10%</div>
+      <div class="sc-yrs" id="sc0y">—</div>
+      <div class="sc-v" id="sc0v" style="color:var(--t2)">—</div>
+    </div>
+    <div class="sc" style="border-color:rgba(245,158,11,.35);background:rgba(245,158,11,.03)">
+      <div class="sc-ico">📊</div>
+      <div class="sc-lbl">BASE</div>
+      <div class="sc-rate" style="color:var(--amber)">13.5%</div>
+      <div class="sc-yrs" id="sc1y">—</div>
+      <div class="sc-v" id="sc1v" style="color:var(--amber)">—</div>
+    </div>
+    <div class="sc" style="border-color:rgba(16,185,129,.25)">
+      <div class="sc-ico">🚀</div>
+      <div class="sc-lbl">OPTIMISTIC</div>
+      <div class="sc-rate" style="color:var(--emerald)">18%</div>
+      <div class="sc-yrs" id="sc2y">—</div>
+      <div class="sc-v" id="sc2v" style="color:var(--emerald)">—</div>
+    </div>
+  </div>
+
+  <div class="sdiv"><div class="sline"></div><div class="slbl">Impact of Extra Monthly Injection</div><div class="sline"></div></div>
+  <div class="impact-grid">
+    <div class="impact-card"><div class="ic-l">+5,000 SAR / mo</div><div class="ic-v" id="imp5k">—</div><div class="ic-s">يُختصر سنة</div></div>
+    <div class="impact-card"><div class="ic-l">+10,000 SAR / mo</div><div class="ic-v" id="imp10k">—</div><div class="ic-s">يُختصر سنة</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><div class="c-lbl">Income Breakdown</div></div>
+    <div id="incomeBreakEl">—</div>
+  </div>
+
+  <div class="sdiv"><div class="sline"></div><div class="slbl">Portfolio Phase Evolution (PWOS)</div><div class="sline"></div></div>
+  <div id="phaseEl">—</div>
+</div>
+
+<!-- ════════════ PAGE: ALLOCATION ════════════ -->
+<div id="pg-alloc" class="page">
+  <div class="page-hd">
+    <div><div class="page-title">Asset Allocation</div><div class="page-sub">Current vs Target (PWOS)</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><div class="c-lbl">By Asset Class</div><div style="font-size:9px;color:var(--t3)">current / target</div></div>
+    <div id="allocEl">—</div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><div class="c-lbl">By Strategy (PWOS)</div><div style="font-size:9px;color:var(--t3)">G35/V30/I25/T10</div></div>
+    <div id="stratEl">—</div>
+  </div>
+
+  <div class="sdiv"><div class="sline"></div><div class="slbl">Rebalancing Recommendations</div><div class="sline"></div></div>
+  <div id="rebalEl">—</div>
+</div>
+
+<!-- ════════════ PAGE: POSITIONS ════════════ -->
+<div id="pg-pos" class="page">
+  <div class="page-hd">
+    <div><div class="page-title">Positions</div><div class="page-sub" id="posSrc">Live via Twelve Data</div></div>
+    <button class="btn-ghost" onclick="toggleAdd()" id="addBtn" style="color:var(--emerald);border-color:rgba(16,185,129,.3)">+ ADD</button>
+  </div>
+
+  <div class="add-form" id="addFm">
+    <div class="c-lbl" style="margin-bottom:9px">NEW POSITION</div>
+    <div class="fg2">
+      <input class="fi" id="nS" placeholder="Symbol (e.g. MSFT)" style="text-transform:uppercase;font-family:var(--mono)">
+      <input class="fi" id="nN" placeholder="Name">
+      <input class="fi" id="nSh" placeholder="Shares / Units" type="number">
+      <input class="fi" id="nC" placeholder="Buy Price" type="number">
+    </div>
+    <div class="type-btns">
+      <button class="tyb on" onclick="pt('🇸🇦',this)">🇸🇦</button>
+      <button class="tyb" onclick="pt('🇺🇸',this)">🇺🇸</button>
+      <button class="tyb" onclick="pt('🥇',this)">🥇</button>
+      <button class="tyb" onclick="pt('🌍',this)">🌍</button>
+      <button class="tyb" onclick="pt('💵',this)">💵</button>
+    </div>
+    <div class="fg2" style="margin-bottom:10px">
+      <select class="fi" id="nStrat" style="font-family:var(--en)">
+        <option value="Growth">🚀 Growth</option>
+        <option value="Value">💎 Value</option>
+        <option value="Income">💰 Income</option>
+        <option value="Core">⭐ Core</option>
+        <option value="Tactical">⚡ Tactical</option>
+      </select>
+      <input class="fi" id="nDiv" placeholder="Div Yield %" type="number" step="0.1">
+    </div>
+    <div class="fi-note">🇸🇦 = SAR &nbsp;|&nbsp; 🇺🇸 🥇 🌍 = USD</div>
+    <button class="add-submit" onclick="addPos()">✓ ADD POSITION</button>
+  </div>
+
+  <div id="posEl">—</div>
+</div>
+
+<!-- ════════════ PAGE: RISK ════════════ -->
+<div id="pg-risk" class="page">
+  <div class="page-hd">
+    <div><div class="page-title">Risk Engine</div><div class="page-sub">Real-time portfolio risk analysis</div></div>
+  </div>
+
+  <div class="risk-hero" id="riskHero">
+    <div class="risk-score-num" id="riskNum">—</div>
+    <div class="risk-score-lbl" id="riskLbl">Analyzing...</div>
+    <div class="risk-score-sub" id="riskSub">—</div>
+  </div>
+
+  <div id="riskItemsEl">—</div>
+
+  <div class="sdiv"><div class="sline"></div><div class="slbl">Market Sentiment</div><div class="sline"></div></div>
+  <div class="sentiment-row">
+    <div class="kpi"><div class="kpi-l">Fear & Greed</div><div class="kpi-v" id="sFG" style="color:var(--amber)">50</div><div class="kpi-s" id="sFGS">Neutral</div></div>
+    <div class="kpi"><div class="kpi-l">VIX Level</div><div class="kpi-v" id="sVIX">18</div><div class="kpi-s" id="sVIXS">Normal</div></div>
+  </div>
+  <div class="card">
+    <div class="c-lbl" style="margin-bottom:8px">Sentiment Recommendation</div>
+    <div id="sentRec" style="font-size:11px;color:var(--t1);line-height:1.8;direction:rtl">
+      السوق في حالة Neutral. استمر بتطبيق خطة Growth 35% / Value 30%. VIX طبيعي يتيح الشراء التدريجي في Growth Assets. تجنب الشراء المتسرع عند ارتفاع Fear & Greed فوق 70.
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ PAGE: OPPORTUNITIES ════════════ -->
+<div id="pg-opps" class="page">
+  <div class="page-hd">
+    <div><div class="page-title">Opportunities</div><div class="page-sub" id="oppsTime">Powered by live prices + PWOS strategy</div></div>
+    <button class="btn-ghost" onclick="genOpps()" id="genBtn" style="color:var(--emerald);border-color:rgba(16,185,129,.3)">⚡ ANALYZE</button>
+  </div>
+  <div id="oppsEl">
+    <div style="text-align:center;padding:36px;color:var(--t3)">
+      <div class="spin" style="font-size:28px;margin-bottom:12px">⚙️</div>
+      <div style="font-size:12px">Generating opportunities...</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ PAGE: AI ════════════ -->
+<div id="pg-ai" class="page">
+  <div class="page-hd">
+    <div><div class="page-title">AI Advisor</div><div class="page-sub">PWOS strategy · live prices · full context</div></div>
+  </div>
+  <div class="qrow">
+    <button class="qpill" onclick="qAsk('كيف أتقدم نحو هدف 20M؟')">🎯 نحو 20M</button>
+    <button class="qpill" onclick="qAsk('هل محفظتي تطبق PWOS صح؟')">📋 PWOS Check</button>
+    <button class="qpill" onclick="qAsk('ما أفضل Growth Asset للشراء الآن؟')">🚀 Growth Now</button>
+    <button class="qpill" onclick="qAsk('هل التوزيع صحيح؟ توصية إعادة توازن')">⚖️ Rebalance</button>
+    <button class="qpill" onclick="qAsk('حلل مخاطر محفظتي وأعطني الأولويات')">⚡ Risk Analysis</button>
+    <button class="qpill" onclick="qAsk('متى أصل 20 مليون بالمعدل الحالي؟')">📅 Timeline</button>
+  </div>
+  <div class="chat-wrap">
+    <div class="chat-msgs" id="chatEl">
+      <div class="chat-empty" id="chatEmp">
+        <div style="font-size:30px;margin-bottom:8px">🤖</div>
+        <div style="font-size:12px">PWOS AI Advisor<br><span style="font-size:10px;color:var(--t3)">Knows your portfolio · live prices · PWOS framework</span></div>
+      </div>
+    </div>
+    <div class="chat-input-row">
+      <input class="chat-inp" id="chatQ" placeholder="Ask about your portfolio & PWOS strategy..." onkeydown="if(event.key==='Enter')doChat()">
+      <button class="chat-send" onclick="doChat()">↑</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ PAGE: SETTINGS ════════════ -->
+<div id="pg-set" class="page">
+  <div class="page-hd"><div><div class="page-title">Settings</div></div></div>
+
+  <div class="card" style="border-color:rgba(200,168,75,.25)">
+    <div class="c-lbl" style="color:var(--gold);margin-bottom:8px">🤖 Anthropic API Key</div>
+    <input class="inp" id="apiKeyInp" type="password" placeholder="sk-ant-api03-...">
+    <div class="ihnt">AI engine — console.anthropic.com</div>
+    <div id="keyStatusAnt" style="font-size:10px;padding:5px 0;color:var(--t2)"></div>
+    <div id="apiSt"></div>
+  </div>
+
+  <div class="card" style="border-color:rgba(56,189,248,.25)">
+    <div class="c-lbl" style="color:var(--sky);margin-bottom:8px">📈 Twelve Data API Key</div>
+    <input class="inp" id="tdKeyInp" type="password" placeholder="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">
+    <div class="ihnt">Pro Plan — twelvedata.com → My Account → API Keys</div>
+    <div id="keyStatusTD" style="font-size:10px;padding:5px 0;color:var(--t2)"></div>
+    <button class="btn-sec" onclick="testTD()" style="margin-bottom:6px">🧪 Test Connection</button>
+    <div id="tdSt"></div>
+  </div>
+
+  <div class="card" style="border-color:rgba(244,63,94,.2)">
+    <div class="c-lbl" style="color:var(--rose);margin-bottom:8px">📧 Email Reports</div>
+    <input class="inp" id="gTo" placeholder="majed@gmail.com" type="email" style="font-family:var(--ar)">
+    <button class="btn-prim" onclick="saveSettings()">💾 SAVE SETTINGS</button>
+    <button class="btn-sec" onclick="manualEmail()">📧 Send Report Now</button>
+    <div id="setSt"></div>
+  </div>
+
+  <div class="card">
+    <div class="c-lbl" style="margin-bottom:8px">📱 Telegram (Optional)</div>
+    <div class="ilbl">Bot Token</div>
+    <input class="inp" id="tgTok" placeholder="123456:ABC-DEF...">
+    <div class="ilbl">Chat ID</div>
+    <input class="inp" id="tgId" placeholder="123456789" type="number">
+    <button class="btn-sec" onclick="tgTest()">🧪 Test Telegram</button>
+    <div id="tgSt"></div>
+  </div>
+
+  <div class="card" style="border-color:rgba(56,189,248,.2)">
+    <div class="c-lbl" style="color:var(--sky);margin-bottom:8px">☁️ Save to Cloud</div>
+    <div style="background:var(--s0);border-radius:var(--r);padding:10px;margin-bottom:8px">
+      <div style="font-size:10px;color:var(--sky);margin-bottom:6px;font-family:var(--en);font-weight:600">iPhone — iCloud Drive</div>
+      <div class="cloud-step"><span class="cn">1</span>Download file → Files app → iCloud Drive</div>
+      <div class="cloud-step"><span class="cn">2</span>Open in Safari → Share → Add to Home Screen</div>
+    </div>
+    <div style="background:var(--s0);border-radius:var(--r);padding:10px">
+      <div style="font-size:10px;color:var(--emerald);margin-bottom:6px;font-family:var(--en);font-weight:600">Android — Google Drive</div>
+      <div class="cloud-step"><span class="cn">1</span>Upload file to Google Drive</div>
+      <div class="cloud-step"><span class="cn">2</span>Open in Chrome → ⋮ → Add to Home Screen</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="c-lbl" style="margin-bottom:8px">💼 Manual Price Editor</div>
+    <div id="priceEdEl">—</div>
+  </div>
+
+  <div class="card" style="border-color:rgba(244,63,94,.2)">
+    <div class="c-lbl" style="color:var(--rose);margin-bottom:8px">⚠️ Reset</div>
+    <button onclick="resetAll()" style="width:100%;background:var(--ro-x);border:1px solid rgba(244,63,94,.2);border-radius:var(--r);padding:10px;color:var(--rose);font-size:12px;cursor:pointer;font-family:var(--en);font-weight:600;letter-spacing:.03em">🗑 CLEAR ALL DATA</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+  JAVASCRIPT — PWOS ENGINE
+════════════════════════════════════ -->
+<script>
+'use strict';
+
+// ─── CONSTANTS ──────────────────────────────────────────────────
+const GOAL = 20_000_000;
+const USD_SAR = 3.75;
+const MONTHLY = 15_000;
+
+const STRAT = {
+  Growth:  {tgt:35, col:'var(--amber)',   lbl:'🚀 Growth',  bg:'rgba(245,158,11,.1)'},
+  Value:   {tgt:30, col:'var(--sky)',     lbl:'💎 Value',   bg:'rgba(56,189,248,.1)'},
+  Income:  {tgt:25, col:'var(--emerald)', lbl:'💰 Income',  bg:'rgba(16,185,129,.1)'},
+  Core:    {tgt:0,  col:'var(--gold)',    lbl:'⭐ Core',    bg:'rgba(200,168,75,.1)'},
+  Tactical:{tgt:10, col:'var(--rose)',    lbl:'⚡ Tactical', bg:'rgba(244,63,94,.1)'},
+  Cash:    {tgt:5,  col:'var(--t2)',      lbl:'💵 Cash',    bg:'rgba(90,98,130,.1)'},
+};
+const ALLOC_CFG = [
+  {lbl:'🇸🇦 Saudi',    types:['🇸🇦'], tgt:35, col:'var(--gold)'},
+  {lbl:'🇺🇸 US',       types:['🇺🇸'], tgt:25, col:'var(--sky)'},
+  {lbl:'🥇 Gold',      types:['🥇'], tgt:15, col:'var(--amber)'},
+  {lbl:'🌍 Global',    types:['🌍'], tgt:10, col:'var(--emerald)'},
+  {lbl:'💵 Cash',      types:['💵'], tgt:5,  col:'var(--t2)'},
+];
+
+// ─── CONFIG ─────────────────────────────────────────────────────
+let CFG = {ant:'', td:'', email:'', tgTok:'', tgChat:''};
+try { const s = localStorage.getItem('pwos_cfg3'); if (s) CFG = {...CFG, ...JSON.parse(s)}; } catch {}
+const gAnt = () => CFG.ant || '';
+const gTD  = () => CFG.td  || '';
+const saveCFG = () => { try { localStorage.setItem('pwos_cfg3', JSON.stringify(CFG)); } catch {} };
+
+// ─── PORTFOLIO ──────────────────────────────────────────────────
+const DEF = [
+  {id:1,  sym:'1120.SR', name:'Al Rajhi',     shares:150, cost:95,   price:98.5,  type:'🇸🇦', cur:'SAR', strat:'Income',   div:3.8},
+  {id:2,  sym:'2222.SR', name:'Aramco',        shares:500, cost:26,   price:27.6,  type:'🇸🇦', cur:'SAR', strat:'Core',     div:4.0},
+  {id:3,  sym:'7010.SR', name:'STC',           shares:80,  cost:72,   price:75.4,  type:'🇸🇦', cur:'SAR', strat:'Income',   div:4.2},
+  {id:4,  sym:'2082.SR', name:'ACWA Power',    shares:60,  cost:155,  price:162,   type:'🇸🇦', cur:'SAR', strat:'Growth',   div:0.8},
+  {id:5,  sym:'MSFT',    name:'Microsoft',     shares:12,  cost:370,  price:415,   type:'🇺🇸', cur:'USD', strat:'Growth',   div:0.7},
+  {id:6,  sym:'NVDA',    name:'NVIDIA',        shares:8,   cost:480,  price:875,   type:'🇺🇸', cur:'USD', strat:'Growth',   div:0.03},
+  {id:7,  sym:'AMZN',    name:'Amazon',        shares:10,  cost:155,  price:185,   type:'🇺🇸', cur:'USD', strat:'Growth',   div:0},
+  {id:8,  sym:'GOOGL',   name:'Alphabet',      shares:15,  cost:135,  price:175,   type:'🇺🇸', cur:'USD', strat:'Value',    div:0.5},
+  {id:9,  sym:'GLD',     name:'Gold ETF',      shares:40,  cost:185,  price:231.9, type:'🥇',  cur:'USD', strat:'Core',     div:0},
+  {id:10, sym:'VEA',     name:'Dev. Markets',  shares:120, cost:44,   price:48.7,  type:'🌍',  cur:'USD', strat:'Value',    div:3.2},
+  {id:11, sym:'VWO',     name:'Emg. Markets',  shares:100, cost:40,   price:42.2,  type:'🌍',  cur:'USD', strat:'Growth',   div:2.8},
+  {id:12, sym:'CASH',    name:'Cash',          shares:1,   cost:9e5,  price:9e5,   type:'💵',  cur:'SAR', strat:'Cash',     div:0},
+];
+let H;
+try { const s = localStorage.getItem('pwos_h3'); H = s ? JSON.parse(s) : DEF; } catch { H = DEF; }
+const saveH = () => { try { localStorage.setItem('pwos_h3', JSON.stringify(H)); } catch {} };
+
+// ─── MATH ────────────────────────────────────────────────────────
+const sar  = (v, cur) => cur === 'USD' ? v * USD_SAR : v;
+const pct  = (a, b)   => b ? +((a - b) / b * 100).toFixed(1) : 0;
+const gc   = v => v >= 0 ? 'var(--emerald)' : 'var(--rose)';
+const fmt  = n => n >= 1e6 ? (n/1e6).toFixed(2)+'M' : n >= 1e3 ? (n/1e3).toFixed(0)+'K' : n.toFixed(0);
+const fN   = (n, d=2) => Number(n).toLocaleString('en-US',{minimumFractionDigits:d, maximumFractionDigits:d});
+const now  = () => new Date().toLocaleTimeString('en-GB',{hour:'2-digit', minute:'2-digit'});
+
+function calcP() {
+  const tv  = H.reduce((s,h) => s + (h.sym==='CASH' ? h.price : h.shares * sar(h.price, h.cur)), 0);
+  const tc  = H.reduce((s,h) => s + (h.sym==='CASH' ? h.cost  : h.shares * sar(h.cost,  h.cur)), 0);
+  const pnl = tv - tc;
+  const day = H.reduce((s,h) => {
+    if (h.sym==='CASH' || !h.pp) return s;
+    return s + h.shares * (sar(h.price, h.cur) - sar(h.pp, h.cur));
+  }, 0);
+  const div = H.reduce((s,h) => {
+    if (h.sym==='CASH') return s;
+    return s + (h.shares * sar(h.price, h.cur)) * (h.div || 0) / 100;
+  }, 0);
+  return { tv, tc, pnl, pct: ((pnl/tc)*100).toFixed(1), prog: (tv/GOAL*100).toFixed(1), day, div };
+}
+
+function snp() {
+  // ASCII-only output - no emoji - prevents ISO-8859-1 fetch header errors
+  return H.filter(h => h.sym !== 'CASH')
+    .map(h => `${h.sym}=${fN(sar(h.price,h.cur),2)}SAR(${pct(h.price,h.cost)>=0?'+':''}${pct(h.price,h.cost)}%,${h.strat||'Growth'},${h.cur},div:${(h.div||0).toFixed(1)}%)`)
+    .join(' ');
+}
+
+// ─── LOGS ────────────────────────────────────────────────────────
+let LOGS = [];
+function log(msg) {
+  LOGS.unshift({ t: now(), msg });
+  if (LOGS.length > 10) LOGS.pop();
+  const el = document.getElementById('actLog');
+  if (el) el.innerHTML = LOGS.map(l =>
+    `<div class="act-entry"><span class="act-t">${l.t}</span><span style="color:var(--t1)">${l.msg}</span></div>`
+  ).join('') || '—';
+}
+function st(id, msg, type) {
+  const e = document.getElementById(id); if (!e) return;
+  e.className = 'sbox s-' + type; e.textContent = msg;
+  if (type !== 'inf') setTimeout(() => { if (e) { e.textContent = ''; e.className = ''; } }, 5000);
+}
+
+// ─── TWELVE DATA — LIVE PRICES ────────────────────────────────────
+async function fetchPrices(manual = false) {
+  const key = gTD();
+  const el  = document.getElementById('priceStatus');
+  const err = document.getElementById('priceErr') || {};
+  if (!key) { if (el) { el.textContent = 'Add Twelve Data key in Settings'; el.style.color = 'var(--rose)'; } return; }
+  if (el) { el.textContent = 'Fetching live prices...'; el.style.color = 'var(--amber)'; }
+  if (err.style) err.style.display = 'none';
+
+  const usSym = H.filter(h => h.cur === 'USD' && h.sym !== 'CASH').map(h => h.sym);
+  const saSym = H.filter(h => h.cur === 'SAR' && h.sym !== 'CASH');
+  let ok = false;
+
+  // US + ETF
+  if (usSym.length) {
+    try {
+      const r = await fetch(`https://api.twelvedata.com/price?symbol=${encodeURIComponent(usSym.join(','))}&apikey=${key}`);
+      const data = await r.json();
+      H = H.map(h => {
+        if (h.cur !== 'USD' || h.sym === 'CASH') return h;
+        const entry = usSym.length === 1 ? data : (data[h.sym] || {});
+        const p = parseFloat(entry.price || entry.close || 0);
+        return p > 0 ? { ...h, pp: h.price, price: +p.toFixed(2) } : h;
+      });
+      ok = true;
+    } catch (e) { console.warn('US price fetch error', e); }
+  }
+
+  // Saudi stocks — Twelve Data uses SYMBOL:TADAWUL format
+  if (saSym.length) {
+    try {
+      const tdSyms = saSym.map(h => h.sym.replace('.SR', '') + ':TADAWUL').join(',');
+      const r = await fetch(`https://api.twelvedata.com/price?symbol=${encodeURIComponent(tdSyms)}&apikey=${key}`);
+      const data = await r.json();
+      H = H.map(h => {
+        if (h.cur !== 'SAR' || h.sym === 'CASH') return h;
+        const k = h.sym.replace('.SR', '') + ':TADAWUL';
+        const entry = saSym.length === 1 ? data : (data[k] || {});
+        const p = parseFloat(entry.price || entry.close || 0);
+        return p > 0 ? { ...h, pp: h.price, price: +p.toFixed(2) } : h;
+      });
+      ok = true;
+    } catch (e) { console.warn('SA price fetch error', e); }
+  }
+
+  saveH(); render();
+  const t = now();
+  if (el) { el.textContent = ok ? '✓ Live prices' : 'Prices cached (check API key)'; el.style.color = ok ? 'var(--emerald)' : 'var(--amber)'; }
+  const tEl = document.getElementById('priceTime'); if (tEl) tEl.textContent = t;
+  ['moverSrc','posSrc'].forEach(id => { const e = document.getElementById(id); if(e) e.textContent = `Twelve Data · ${t}`; });
+  log(manual ? `📈 Manual price refresh — ${t}` : `📈 Live prices loaded — Twelve Data · ${t}`);
+  // Fetch dividend data in background (non-blocking)
+  if (ok) fetchDividends();
+  renderMkt(); calcRetire(); calcRisk();
+}
+
+// ─── TWELVE DATA: DIVIDEND YIELD + EX-DATE ──────────────────────────────────
+async function fetchDividends() {
+  const key = gTD(); if (!key) return;
+  const nonCash = H.filter(h => h.sym !== 'CASH');
+  
+  // Batch: US + ETF symbols
+  const usSyms = nonCash.filter(h => h.cur === 'USD').map(h => h.sym);
+  // Saudi symbols: use numeric code + mic_code=XSAU
+  const saSyms = nonCash.filter(h => h.cur === 'SAR');
+  
+  let updated = false;
+
+  // Fetch US statistics one by one (100 credits each — batch if Pro allows)
+  for (const sym of usSyms.slice(0, 4)) { // limit to 4 to save credits
+    try {
+      const r = await fetch(`https://api.twelvedata.com/statistics?symbol=${encodeURIComponent(sym)}&apikey=${key}`);
+      const d = await r.json();
+      const divs = d?.statistics?.dividends_and_splits;
+      if (divs) {
+        const yld  = parseFloat(divs.forward_annual_dividend_yield) * 100 || 0;
+        const rate = parseFloat(divs.forward_annual_dividend_rate) || 0;
+        const exDt = divs.ex_dividend_date || null;
+        const payDt = divs.dividend_date || null;
+        H = H.map(h => h.sym === sym ? { ...h, div: +yld.toFixed(2), divRate: rate, exDate: exDt, payDate: payDt } : h);
+        updated = true;
+      }
+    } catch(e) { console.warn(`Div fetch error ${sym}:`, e); }
+  }
+
+  // Fetch Saudi dividends via /dividends endpoint
+  for (const h of saSyms.slice(0, 4)) {
+    try {
+      const tdSym = h.sym.replace('.SR', '');
+      const r = await fetch(`https://api.twelvedata.com/dividends?symbol=${encodeURIComponent(tdSym)}&mic_code=XSAU&range=1y&apikey=${key}`);
+      const d = await r.json();
+      if (d?.dividends?.length) {
+        const latest = d.dividends[0];
+        const annual = d.dividends.slice(0, 4).reduce((s, x) => s + parseFloat(x.amount || 0), 0);
+        const yld = h.price > 0 ? (annual / h.price * 100) : 0;
+        H = H.map(hh => hh.sym === h.sym ? { ...hh, div: +yld.toFixed(2), divRate: annual, exDate: latest.ex_date } : hh);
+        updated = true;
+      }
+    } catch(e) { console.warn(`SA Div fetch error ${h.sym}:`, e); }
+  }
+
+  if (updated) { saveH(); render(); log('💰 Dividend data updated from Twelve Data'); }
+}
+
+function renderMkt() {
+  const n = new Date(), d = n.getDay(), h = n.getHours(), m = n.getMinutes();
+  const saH = (h + 3) % 24;
+  const saOpen = d >= 0 && d <= 4 && saH >= 10 && saH < 15;
+  const usH = (h + 19) % 24; // UTC-5
+  const usOpen = d >= 1 && d <= 5 && (usH > 9 || (usH === 9 && m >= 30)) && usH < 16;
+  const el = document.getElementById('mktBar'); if (!el) return;
+  el.innerHTML = `
+    <div class="mkt-tag"><span class="mkt-dot ${saOpen?'open':'closed'}"></span><span class="mkt-lbl">Tadawul ${saOpen?'OPEN':'CLOSED'}</span></div>
+    <div class="mkt-tag"><span class="mkt-dot ${usOpen?'open':'closed'}"></span><span class="mkt-lbl">NYSE ${usOpen?'OPEN':'CLOSED'}</span></div>
+    <div class="mkt-tag"><span style="font-size:10px">💱</span><span class="mkt-lbl">USD/SAR ${USD_SAR}</span></div>
+    <div class="mkt-tag"><span style="font-size:10px">🎯</span><span class="mkt-lbl">Goal 20M SAR</span></div>`;
+}
+
+async function testTD() {
+  const k = document.getElementById('tdKeyInp').value.trim() || gTD();
+  if (!k) { st('tdSt','⚠️ Enter key first','err'); return; }
+  st('tdSt','Testing...','inf');
+  try {
+    const r = await fetch(`https://api.twelvedata.com/price?symbol=MSFT&apikey=${k}`);
+    const d = await r.json();
+    if (d.price) { CFG.td = k; saveCFG(); st('tdSt',`✓ Connected! MSFT = $${parseFloat(d.price).toFixed(2)}`,'ok'); log('✅ Twelve Data connected'); }
+    else st('tdSt','✗ ' + JSON.stringify(d).slice(0,60),'err');
+  } catch { st('tdSt','✗ Connection error','err'); }
+}
+
+// ─── RENDER — MAIN ────────────────────────────────────────────────
+function render() {
+  const { tv, pnl, pct: p, prog, day } = calcP();
+  const c = gc(pnl);
+  // Header
+  const hv = document.getElementById('hV'); if (hv) { hv.textContent = fmt(tv) + ' SAR'; hv.style.color = c; }
+  const hc = document.getElementById('hChg'); if (hc) { hc.textContent = (pnl>=0?'▲ +':'▼ ') + fmt(Math.abs(pnl)) + ' (' + p + '%)'; hc.style.color = c; }
+  const hp = document.getElementById('hPct'); if (hp) hp.textContent = prog + '%';
+  const hb = document.getElementById('hBar'); if (hb) hb.style.width = Math.min(parseFloat(prog), 100) + '%';
+  const hm = document.getElementById('hBarM'); if (hm) hm.textContent = fmt(tv) + ' SAR';
+  // KPIs
+  const kp = document.getElementById('kPnl'); if (kp) { kp.textContent = (pnl>=0?'+':'') + fmt(pnl) + ' SAR'; kp.style.color = c; }
+  const kpp = document.getElementById('kPnlP'); if (kpp) { kpp.textContent = (pnl>=0?'+':'') + p + '% total'; kpp.style.color = c; }
+  const kd = document.getElementById('kDay'); if (kd) { kd.textContent = (day>=0?'+':'') + fmt(Math.abs(day)) + ' SAR'; kd.style.color = gc(day); }
+  const kdp = document.getElementById('kDayP'); if (kdp) { kdp.textContent = day === 0 ? 'Not updated yet' : (day>=0?'▲ Today':'▼ Today'); kdp.style.color = gc(day); }
+  const ki = document.getElementById('kIncome'); if (ki) ki.textContent = fmt(tv * 0.06 / 12) + ' SAR';
+  // Status
+  const ap = parseFloat(p);
+  let chip, sub;
+  if (ap >= 12) { chip = '<span class="status-chip chip-on">✅ ON TRACK</span>'; sub = 'Return ≥ 12% — on target'; }
+  else if (ap >= 8) { chip = '<span class="status-chip chip-warn">⚠️ SLIGHTLY OFF</span>'; sub = '8–12% — increase monthly'; }
+  else { chip = '<span class="status-chip chip-off">❌ OFF TRACK</span>'; sub = '< 8% — strategy review'; }
+  const ks = document.getElementById('kStatus'); if (ks) ks.innerHTML = chip;
+  const kss = document.getElementById('kStatusS'); if (kss) kss.textContent = sub;
+  renderMovers(); renderPos(); renderPriceEd(); renderAlloc();
+}
+
+function renderMovers() {
+  const top = [...H].filter(h => h.sym !== 'CASH')
+    .sort((a,b) => Math.abs(pct(b.price,b.cost)) - Math.abs(pct(a.price,a.cost)))
+    .slice(0, 5);
+  const el = document.getElementById('moversEl'); if (!el) return;
+  el.innerHTML = top.map(h => {
+    const p = pct(h.price, h.cost), sp = STRAT[h.strat] || STRAT.Core;
+    return `<div class="mover">
+      <div class="mv-l">
+        <span class="mv-flag">${h.type}</span>
+        <div>
+          <div class="mv-sym">${h.sym}</div>
+          <div class="mv-name">${h.name}</div>
+          <div class="mv-tags">
+            <span class="mv-strat" style="color:${sp.col};background:${sp.bg}">${sp.lbl}</span>
+            <span class="mv-strat" style="color:var(--t3);background:var(--s3)">${h.cur}</span>
+          </div>
+        </div>
+      </div>
+      <div style="text-align:left">
+        <div class="mv-pct" style="color:${gc(p)}">${p>=0?'+':''}${p}%</div>
+        <div class="mv-price">${fN(h.price)} ${h.cur}</div>
+        ${h.cur==='USD' ? `<div class="mv-price">${fN(sar(h.price,h.cur))} SAR</div>` : ''}
+      </div>
+    </div>`;
+  }).join('') || '—';
+}
+
+// ─── RETIREMENT ───────────────────────────────────────────────────
+function calcRetire() {
+  const { tv, div } = calcP();
+  const gap = Math.max(0, GOAL - tv);
+  const el = document.getElementById('gapNum'); if (el) el.textContent = fmt(gap) + ' SAR';
+  const ec = document.getElementById('gapCur'); if (ec) ec.textContent = fmt(tv) + ' SAR';
+  const req = tv > 0 ? ((Math.pow(GOAL/tv, 1/8)-1)*100).toFixed(1) : 15;
+  const er = document.getElementById('gapReq'); if (er) er.textContent = req + '%';
+  const yrs = (r, mo) => { let v=tv, y=0; while(v<GOAL&&y<60){v=v*(1+r/100)+mo*12;y++;} return y; };
+  [[10,'sc0y','sc0v'],[13.5,'sc1y','sc1v'],[18,'sc2y','sc2v']].forEach(([r,eid,vid]) => {
+    const y = yrs(r, MONTHLY);
+    const ye = document.getElementById(eid); if (ye) ye.textContent = y + ' yrs';
+    const ve = document.getElementById(vid); if (ve) { let v=tv; for(let i=0;i<y;i++) v=v*(1+r/100)+MONTHLY*12; ve.textContent = fmt(v)+' SAR'; }
+  });
+  const base = yrs(13.5, MONTHLY);
+  const i5 = document.getElementById('imp5k');  if (i5)  i5.textContent  = (base - yrs(13.5, MONTHLY+5000)).toFixed(1);
+  const i10 = document.getElementById('imp10k'); if (i10) i10.textContent = (base - yrs(13.5, MONTHLY+10000)).toFixed(1);
+  // Income breakdown
+  const ib = document.getElementById('incomeBreakEl'); if (!ib) return;
+  const divMo = div / 12, capGain = tv * 0.02 / 12, funds = tv * 0.005 / 12, total = divMo + capGain + funds + MONTHLY;
+  ib.innerHTML = [
+    ['💰 Dividends', divMo, 'var(--emerald)'],
+    ['📈 Capital Gains (2% est.)', capGain, 'var(--sky)'],
+    ['🏦 Fund distributions', funds, 'var(--violet)'],
+    ['💼 Salary + capital injection', MONTHLY, 'var(--gold)'],
+  ].map(([l,v,c]) =>
+    `<div class="income-row"><span style="color:var(--t1)">${l}</span><span class="ir-v" style="color:${c}">${fmt(v)} SAR/mo</span></div>`
+  ).join('') + `<div class="income-row" style="border-top:1px solid var(--rim2);margin-top:4px;padding-top:8px"><span>Total Monthly</span><span class="ir-v" style="color:var(--gold)">${fmt(total)} SAR</span></div>`;
+  // Phases
+  const pe = document.getElementById('phaseEl'); if (!pe) return;
+  const phases = [
+    {n:'Wealth Building', y:'2024–2028', f:'Growth first',   a:'G35/V30/I25/T10', c:'var(--amber)'},
+    {n:'Transition',      y:'2028–2031', f:'Balanced',        a:'G25/V25/I40/T10', c:'var(--sky)'},
+    {n:'Pre-Retirement',  y:'2031–2032', f:'Income first',    a:'G15/V20/I55/T10', c:'var(--emerald)'},
+    {n:'Retirement',      y:'2032+',     f:'Income harvest',  a:'G10/V15/I65/T10', c:'var(--gold)'},
+  ];
+  pe.innerHTML = phases.map(p => `
+    <div class="card" style="margin-bottom:7px;border-left:3px solid ${p.c}">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <div style="font-family:var(--en);font-size:11px;font-weight:700;color:${p.c}">${p.n}</div>
+        <div style="font-family:var(--mono);font-size:8px;color:var(--t3)">${p.y}</div>
+      </div>
+      <div style="font-size:9px;color:var(--t2);margin-bottom:3px">${p.f}</div>
+      <div style="font-family:var(--mono);font-size:9px;color:var(--t1)">${p.a}</div>
+    </div>`).join('');
+}
+
+// ─── ALLOCATION ───────────────────────────────────────────────────
+function renderAlloc() {
+  const { tv } = calcP();
+  // Asset class
+  const ae = document.getElementById('allocEl'); if (!ae) return;
+  ae.innerHTML = ALLOC_CFG.map(a => {
+    const val = H.filter(h => a.types.includes(h.type)).reduce((s,h) => s+(h.sym==='CASH'?h.price:h.shares*sar(h.price,h.cur)), 0);
+    const cur = tv ? (val/tv*100).toFixed(1) : 0;
+    const delta = parseFloat(cur) - a.tgt;
+    const dc = Math.abs(delta) <= 3 ? 'var(--emerald)' : Math.abs(delta) <= 7 ? 'var(--amber)' : 'var(--rose)';
+    return `<div class="alloc-row">
+      <div class="alloc-ico">${a.lbl}</div>
+      <div class="alloc-name"></div>
+      <div class="alloc-rail"><div class="alloc-fill" style="width:${Math.min(cur,100)}%;background:${a.col}"></div></div>
+      <div class="alloc-cur" style="color:${a.col}">${cur}%</div>
+      <div class="alloc-tgt">${a.tgt}%</div>
+      <div class="alloc-delta" style="color:${dc}">${delta>=0?'+':''}${delta.toFixed(0)}%</div>
+    </div>`;
+  }).join('');
+  // Strategy
+  const se = document.getElementById('stratEl'); if (!se) return;
+  se.innerHTML = ['Growth','Value','Income','Tactical'].map(key => {
+    const s = STRAT[key];
+    const val = H.filter(h => h.strat === key).reduce((sum,h) => sum+(h.sym==='CASH'?0:h.shares*sar(h.price,h.cur)), 0);
+    const cur = tv ? (val/tv*100).toFixed(1) : 0;
+    const delta = parseFloat(cur) - s.tgt;
+    return `<div class="alloc-row">
+      <div class="alloc-ico" style="font-size:11px;color:${s.col};width:60px">${s.lbl}</div>
+      <div class="alloc-name"></div>
+      <div class="alloc-rail"><div class="alloc-fill" style="width:${Math.min(cur,100)}%;background:${s.col}"></div></div>
+      <div class="alloc-cur" style="color:${s.col}">${cur}%</div>
+      <div class="alloc-tgt">${s.tgt}%</div>
+      <div class="alloc-delta" style="color:${Math.abs(delta)<=5?'var(--emerald)':'var(--rose)'}">${delta>=0?'+':''}${delta.toFixed(0)}%</div>
+    </div>`;
+  }).join('');
+  // Rebalancing
+  const re = document.getElementById('rebalEl'); if (!re) return;
+  const items = ALLOC_CFG.map(a => {
+    const val = H.filter(h => a.types.includes(h.type)).reduce((s,h) => s+(h.sym==='CASH'?h.price:h.shares*sar(h.price,h.cur)), 0);
+    const cur = tv ? val/tv*100 : 0, delta = cur - a.tgt;
+    if (Math.abs(delta) <= 3) return null;
+    const action = delta > 0 ? 'Reduce' : 'Increase', amount = Math.abs(delta/100*tv);
+    return `<div class="rebal-card">
+      <div>
+        <div class="rebal-action">${a.lbl}</div>
+        <div class="rebal-desc">${action} by ${fN(amount,0)} SAR</div>
+      </div>
+      <span class="rebal-chip" style="color:${delta>0?'var(--rose)':'var(--emerald)'};background:${delta>0?'var(--ro-x)':'var(--em-x)'}">${delta>=0?'+':''}${delta.toFixed(1)}%</span>
+    </div>`;
+  }).filter(Boolean).join('');
+  re.innerHTML = items || `<div class="card" style="border-color:rgba(16,185,129,.2);text-align:center;color:var(--emerald);font-size:12px;font-family:var(--en)">✅ Portfolio balanced — no action needed</div>`;
+}
+
+// ─── RISK ENGINE ─────────────────────────────────────────────────
+function calcRisk() {
+  const { tv } = calcP(); if (!tv) return;
+  const risks = [];
+  // Concentration
+  H.filter(h => h.sym !== 'CASH').forEach(h => {
+    const w = h.shares * sar(h.price, h.cur) / tv * 100;
+    if (w > 20) risks.push({n:`Concentration: ${h.sym}`, d:`Weight ${w.toFixed(1)}% > 20% threshold`, l:'high'});
+    else if (w > 15) risks.push({n:`Concentration: ${h.sym}`, d:`Weight ${w.toFixed(1)}% — watch closely`, l:'med'});
+  });
+  // Oil
+  const aram = H.find(h => h.sym === '2222.SR');
+  if (aram) { const op = aram.shares*sar(aram.price,aram.cur)/tv*100; risks.push({n:'Oil Exposure',d:`Aramco: ${op.toFixed(1)}%${op>35?' (>35% threshold)':' — acceptable'}`,l:op>35?'high':'low'}); }
+  // Saudi
+  const saP = H.filter(h=>h.type==='🇸🇦').reduce((s,h)=>s+h.shares*sar(h.price,h.cur),0)/tv*100;
+  risks.push({n:'Saudi Market Exposure',d:`${saP.toFixed(1)}%${saP>45?' (>45% — diversify)':''}`,l:saP>45?'high':saP>35?'med':'low'});
+  // USD
+  const usdP = H.filter(h=>h.cur==='USD'&&h.sym!=='CASH').reduce((s,h)=>s+h.shares*sar(h.price,h.cur),0)/tv*100;
+  risks.push({n:'Currency: USD Exposure',d:`${usdP.toFixed(1)}% in USD${usdP>50?' (>50% threshold)':''}`,l:usdP>50?'med':'low'});
+  // Growth concentration
+  const gP = H.filter(h=>h.strat==='Growth').reduce((s,h)=>s+(h.sym==='CASH'?0:h.shares*sar(h.price,h.cur)),0)/tv*100;
+  risks.push({n:'Growth Strategy Weight',d:`${gP.toFixed(1)}% (target: 35%${gP>45?' — rebalance needed)':')'}`,l:gP>45?'high':gP>=30&&gP<=40?'low':'med'});
+
+  const high = risks.filter(r=>r.l==='high').length, med = risks.filter(r=>r.l==='med').length;
+  let num, lbl, col, bg, sub;
+  if (high >= 3) { num='HIGH'; lbl='High Risk'; col='var(--rose)'; bg='var(--ro-x)'; sub=`${high} high-risk factors detected`; }
+  else if (high >= 1 || med >= 3) { num='MED'; lbl='Moderate Risk'; col='var(--amber)'; bg='var(--am-x)'; sub=`${high} high, ${med} medium factors`; }
+  else { num='LOW'; lbl='Low Risk'; col='var(--emerald)'; bg='var(--em-x)'; sub=`Portfolio risk is within PWOS parameters`; }
+
+  const rh = document.getElementById('riskHero'); if (rh) rh.style.background = bg;
+  const rn = document.getElementById('riskNum'); if (rn) { rn.textContent = num; rn.style.color = col; }
+  const rl = document.getElementById('riskLbl'); if (rl) { rl.textContent = lbl; rl.style.color = col; }
+  const rs = document.getElementById('riskSub'); if (rs) rs.textContent = sub;
+  const ri = document.getElementById('riskItemsEl'); if (ri) ri.innerHTML = risks.map(r =>
+    `<div class="risk-item"><div><div class="ri-name">${r.n}</div><div class="ri-desc">${r.d}</div></div><span class="ri-chip ri-${r.l}">${r.l.toUpperCase()}</span></div>`
+  ).join('');
+}
+
+// ─── POSITIONS ───────────────────────────────────────────────────
+let selT = '🇸🇦';
+function renderPos() {
+  const { tv } = calcP();
+  const el = document.getElementById('posEl'); if (!el) return;
+  el.innerHTML = H.map(h => {
+    const sv = h.sym === 'CASH' ? h.price : h.shares * sar(h.price, h.cur);
+    const p = pct(h.price, h.cost), w = tv ? (sv/tv*100).toFixed(1) : 0;
+    const sp = STRAT[h.strat] || STRAT.Core;
+    const live = h.pp ? `<div class="pos-live">● LIVE ${h.cur==='USD' ? '$'+fN(h.price)+' = '+fN(sar(h.price,h.cur))+' SAR' : fN(h.price)+' SAR'}</div>` : '';
+    const divTag = h.div > 0 ? `<div class="pos-live" style="color:var(--emerald)">💰 Yield: ${h.div.toFixed(1)}%${h.exDate?' · Ex: '+h.exDate:''}${h.payDate?' · Pay: '+h.payDate:''}</div>` : '';
+    const stratBadge = `<span class="pos-strat" style="color:${sp.col};background:${sp.bg}">${sp.lbl}</span>`;
+    const bot = h.sym !== 'CASH' ? `<div class="pos-bot">
+      <div class="pos-det">${fN(h.shares,0)} × ${fN(h.price)} ${h.cur} &nbsp;|&nbsp; Cost: ${fN(h.cost)}</div>
+      <button onclick="openEditModal(${h.id})" style="background:var(--goldxx);border:1px solid rgba(200,168,75,.2);border-radius:6px;padding:4px 12px;color:var(--gold);font-size:10px;cursor:pointer;font-family:var(--en);font-weight:600;letter-spacing:.03em">✏️ EDIT</button>
+    </div>
+    <div class="pos-bar"><div class="pos-bar-fill" style="width:${Math.min(parseFloat(w)*3,100)}%;background:${p>=0?'var(--gold)':'var(--rose)'}"></div></div>` : '';
+    return `<div class="position-card">
+      <div class="pos-top">
+        <div class="pos-left">
+          <span class="pos-flag">${h.type}</span>
+          <div>
+            <div style="display:flex;align-items:center;gap:5px"><span class="pos-sym">${h.sym}</span><span style="font-size:8px;color:var(--t3)">${h.cur}</span></div>
+            <div class="pos-name">${h.name}</div>
+            ${live}${divTag}${stratBadge}
+          </div>
+        </div>
+        <div class="pos-right">
+          <div class="pos-val">${fmt(sv)} SAR</div>
+          <div class="pos-pct" style="color:${gc(p)}">${p>=0?'+':''}${p}%</div>
+          <div class="pos-wgt">${w}% of portfolio</div>
+        </div>
+      </div>
+      ${bot}
+    </div>`;
+  }).join('') || '—';
+}
+function renderPriceEd() {
+  const el = document.getElementById('priceEdEl'); if (!el) return;
+  el.innerHTML = H.filter(h => h.sym !== 'CASH').map(h =>
+    `<div class="pe-row">
+      <span>${h.type}</span>
+      <span style="font-family:var(--mono);font-size:10px;flex:1;color:var(--t2)">${h.sym}</span>
+      <span style="font-size:8px;color:var(--t3);width:28px">${h.cur}</span>
+      <input type="number" id="pe-${h.id}" name="price-${h.id}" class="pe-inp" value="${h.price}" onchange="updP(${h.id},this.value)">
+    </div>`
+  ).join('') || '—';
+}
+// sEd/svP/delPos replaced by openEditModal()
+function delPos(id) { if (confirm('Remove this position?')) { H = H.filter(h => h.id !== id); saveH(); render(); } }
+function updP(id, v) { const p = parseFloat(v); if (p) H = H.map(h => h.id===id ? {...h, price:p} : h); saveH(); render(); }
+function pt(t, btn) { selT=t; document.querySelectorAll('.tyb').forEach(b=>b.classList.remove('on')); btn.classList.add('on'); }
+function toggleAdd() {
+  const f = document.getElementById('addFm'), b = document.getElementById('addBtn');
+  const o = f.classList.toggle('on');
+  b.textContent = o ? '✕ CANCEL' : '+ ADD'; b.style.color = o ? 'var(--rose)' : 'var(--emerald)';
+}
+function addPos() {
+  const sym = document.getElementById('nS').value.trim().toUpperCase();
+  const name = document.getElementById('nN').value.trim();
+  const shares = parseFloat(document.getElementById('nSh').value);
+  const cost = parseFloat(document.getElementById('nC').value);
+  const strat = document.getElementById('nStrat').value;
+  const divY = parseFloat(document.getElementById('nDiv').value) || 0;
+  if (!sym || !shares || !cost) { alert('Fill all required fields'); return; }
+  const cur = (selT === '🇺🇸' || selT === '🥇' || selT === '🌍') ? 'USD' : 'SAR';
+  H.push({id: Date.now(), sym, name: name||sym, shares, cost, price: cost, type: selT, cur, strat, div: divY});
+  ['nS','nN','nSh','nC','nDiv'].forEach(id => { const e = document.getElementById(id); if(e) e.value=''; });
+  saveH(); toggleAdd(); render(); log(`➕ ${sym} added (${strat})`);
+}
+
+// ─── NAVIGATION ──────────────────────────────────────────────────
+const PAGES = ['home','retire','alloc','pos','risk','opps','ai','set'];
+function nav(n) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('on'));
+  document.getElementById('pg-'+n)?.classList.add('on');
+  document.querySelectorAll('.nav-tab')[PAGES.indexOf(n)]?.classList.add('on');
+  if (n === 'alloc') renderAlloc();
+  if (n === 'risk')  calcRisk();
+  if (n === 'retire') calcRetire();
+}
+
+// ─── SETTINGS ────────────────────────────────────────────────────
+function loadSettings() {
+  document.getElementById('apiKeyInp').value = CFG.ant || '';
+  document.getElementById('tdKeyInp').value  = CFG.td  || '';
+  document.getElementById('gTo').value       = CFG.email || '';
+  document.getElementById('tgTok').value     = CFG.tgTok || '';
+  document.getElementById('tgId').value      = CFG.tgChat || '';
+  // Show saved key status
+  const antSt = document.getElementById('keyStatusAnt');
+  const tdSt  = document.getElementById('keyStatusTD');
+  if (antSt) antSt.innerHTML = CFG.ant ? '<span style="color:var(--emerald)">✓ Key saved — ' + CFG.ant.slice(0,12) + '...</span>' : '<span style="color:var(--rose)">✗ No key saved</span>';
+  if (tdSt)  tdSt.innerHTML  = CFG.td  ? '<span style="color:var(--emerald)">✓ Key saved — ' + CFG.td.slice(0,10)  + '...</span>' : '<span style="color:var(--rose)">✗ No key saved</span>';
+}
+function saveSettings() {
+  // Strip any non-ASCII characters from API keys (prevent fetch header errors)
+  const ak = document.getElementById('apiKeyInp').value.trim().replace(/[^\x20-\x7E]/g, '');
+  const tk = document.getElementById('tdKeyInp').value.trim().replace(/[^\x20-\x7E]/g, '');
+  const em = document.getElementById('gTo').value.trim();
+  const tgT = document.getElementById('tgTok').value.trim();
+  const tgC = document.getElementById('tgId').value.trim();
+  // Always save whatever is in the fields
+  if (ak) CFG.ant = ak;
+  if (tk) CFG.td = tk;
+  if (em) CFG.email = em;
+  if (tgT) CFG.tgTok = tgT;
+  if (tgC) CFG.tgChat = tgC;
+  saveCFG();
+  loadSettings(); // Refresh status displays
+  st('setSt', '✓ All settings saved to device', 'ok');
+  log('⚙️ Settings saved — ' + now());
+  // If new Anthropic key, test it
+  if (ak && ak.startsWith('sk-ant')) {
+    document.getElementById('apiSt') && (document.getElementById('apiSt').innerHTML = '<span style="color:var(--emerald);font-size:10px">✓ Anthropic key saved successfully</span>');
+  }
+}
+function resetAll() { if (confirm('Clear ALL data and restart?')) { localStorage.clear(); location.reload(); } }
+
+// ─── AI OPPORTUNITIES ────────────────────────────────────────────
+async function genOpps(silent = false) {
+  const ak = gAnt();
+  if (!ak) {
+    document.getElementById('oppsEl').innerHTML = `<div style="text-align:center;padding:32px;color:var(--t3)"><div style="font-size:28px;margin-bottom:8px">🔑</div><div>Add Anthropic key in Settings</div><button onclick="nav('set')" style="margin-top:12px;background:var(--violet);border:none;border-radius:8px;padding:8px 16px;color:#fff;font-size:12px;cursor:pointer;font-family:var(--en)">⚙️ SETTINGS</button></div>`;
+    return;
+  }
+  const btn = document.getElementById('genBtn');
+  if (!silent && btn) { btn.disabled = true; btn.textContent = '⏳'; }
+  document.getElementById('oppsEl').innerHTML = `<div style="text-align:center;padding:32px;color:var(--t3)"><div class="spin" style="font-size:28px;margin-bottom:10px">⚙️</div><div style="font-size:11px">Analyzing live prices + PWOS framework...</div></div>`;
+  const { tv, prog } = calcP();
+  const today = new Date().toLocaleDateString('en-GB', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+  // Validate API key is ASCII-only before fetch
+  const _cleanAk = ak.replace(/[^\x20-\x7E]/g, '');
+  if (_cleanAk !== ak) { document.getElementById('oppsEl').innerHTML = '<div style="text-align:center;padding:20px;color:var(--rose)">⚠️ API Key يحتوي على أحرف غير صحيحة. تأكد من نسخه من console.anthropic.com</div>'; return; }
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json; charset=utf-8','x-api-key':_cleanAk,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514', max_tokens: 1800,
+        messages: [{role:'user', content:
+          `You are a PWOS (Personal Wealth Operating System) advisor for Majed Al-Akkas.
+Date: ${today}. Portfolio: ${fmt(tv)} SAR (${prog}% of 20M SAR goal).
+Live prices: ${snp()}.
+PWOS strategy: Growth 35% (priority), Value 30%, Income 25%, Tactical max 10%.
+Retirement goal: 20M SAR in 8 years, 100K SAR/month passive income.
+
+Generate 5 investment opportunities based on PWOS + live prices. Prioritize Growth strategy. JSON only, no other text:
+[{"sym":"SYMBOL","nameAr":"Arabic name","signal":"BUY","strategy":"Growth","titleAr":"Arabic title","entry":0.0,"target":0.0,"stop":0.0,"confidence":85,"urgency":"HIGH","reasonAr":"2-sentence Arabic reason","inPortfolio":true,"cur":"USD","goalContrib":"How this contributes to 20M goal in Arabic"}]`
+        }]
+      })
+    });
+    const d = await res.json();
+    let opps;
+    try { opps = JSON.parse((d.content?.[0]?.text||'[]').replace(/```json|```/g,'').trim()); } catch { opps = []; }
+    if (opps?.length) { renderOpps(opps); document.getElementById('oppsTime').textContent = `Analyzed · ${now()}`; log(`🔍 ${opps.length} PWOS opportunities generated`); }
+    else document.getElementById('oppsEl').innerHTML = `<div style="text-align:center;padding:20px;color:var(--rose)">⚠️ Try again</div>`;
+  } catch (e) {
+    const msg = e.message.includes('Failed to fetch') 
+      ? 'تحقق من API Key في الإعدادات + اتصال الإنترنت' 
+      : e.message;
+    document.getElementById('oppsEl').innerHTML = `<div style="text-align:center;padding:24px;color:var(--rose);direction:rtl">
+      <div style="font-size:24px;margin-bottom:8px">⚠️</div>
+      <div style="font-size:12px;font-weight:600;margin-bottom:6px">خطأ في الاتصال</div>
+      <div style="font-size:10px;color:var(--t2)">${msg}</div>
+      <button onclick="nav('set')" style="margin-top:12px;background:var(--goldxx);border:1px solid rgba(200,168,75,.2);border-radius:8px;padding:8px 16px;color:var(--gold);font-size:11px;cursor:pointer;font-family:var(--en)">⚙️ CHECK SETTINGS</button>
+    </div>`;
+  }
+  if (btn) { btn.disabled = false; btn.textContent = '⚡ ANALYZE'; }
+}
+
+function renderOpps(opps) {
+  document.getElementById('oppsEl').innerHTML = opps.map(o => {
+    const cls = o.signal==='BUY' ? '' : o.signal==='SELL' ? ' sell' : ' hold';
+    const sigCls = o.signal==='BUY' ? 'sig-buy' : o.signal==='SELL' ? 'sig-sell' : 'sig-hold';
+    const sp = STRAT[o.strategy] || STRAT.Growth;
+    const cf = o.confidence || 70;
+    return `<div class="opp-card${cls}">
+      <div class="oc-hd">
+        <div>
+          <div class="oc-sym">${o.sym}${o.inPortfolio?' <span style="font-size:8px;color:var(--gold)">★</span>':''} <span style="font-size:8px;color:var(--t3)">${o.cur||'SAR'}</span></div>
+          <div class="oc-name">${o.nameAr||''}</div>
+          <span class="oc-strat-badge" style="color:${sp.col};background:${sp.bg}">${sp.lbl}</span>
+        </div>
+        <div class="oc-badges">
+          <span class="sig-chip ${sigCls}">${o.signal}</span>
+          <span class="urg-chip">${o.urgency||''}</span>
+        </div>
+      </div>
+      <div class="oc-title">${o.titleAr||''}</div>
+      <div class="oc-levels">
+        <div class="oc-lv"><div class="oc-ll">ENTRY</div><div class="oc-lv-v" style="color:var(--amber)">${o.entry}</div></div>
+        <div class="oc-lv"><div class="oc-ll">TARGET</div><div class="oc-lv-v" style="color:var(--emerald)">${o.target}</div></div>
+        <div class="oc-lv"><div class="oc-ll">STOP</div><div class="oc-lv-v" style="color:var(--rose)">${o.stop}</div></div>
+      </div>
+      <div class="oc-reason">${o.reasonAr||''}</div>
+      ${o.goalContrib ? `<div class="oc-goal">🎯 ${o.goalContrib}</div>` : ''}
+      <div class="cf-row">Confidence: ${cf}%<div class="cf-rail"><div class="cf-fill" style="width:${cf}%"></div></div></div>
+    </div>`;
+  }).join('') || '—';
+}
+
+// ─── EMAIL ───────────────────────────────────────────────────────
+async function buildReport() {
+  const { tv, pnl, pct: p, prog } = calcP();
+  const top = [...H].filter(h=>h.sym!=='CASH').sort((a,b)=>pct(b.price,b.cost)-pct(a.price,a.cost)).slice(0,3);
+  let ai = '';
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json; charset=utf-8','x-api-key':gAnt().replace(/[^\x20-\x7E]/g, ''),'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:400,messages:[{role:'user',content:`PWOS advisor for Majed. Portfolio: ${fmt(tv)} SAR. Prices: ${snp()}. Write 50-word Arabic analysis + 3 Growth picks.`}]})});
+    const d = await r.json(); ai = d.content?.[0]?.text || '';
+  } catch {}
+  const subj = `📊 PWOS Report — ${new Date().toLocaleDateString('en-US')}`;
+  const body = `PWOS — Personal Wealth Operating System\nMAJED AL-AKKAS · ${new Date().toLocaleDateString('en-GB',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}\n${'═'.repeat(40)}\n💰 Portfolio: ${fmt(tv)} SAR\n📈 Progress: ${prog}% of 20M SAR Goal\n${pnl>=0?'▲':'▼'} P&L: ${(pnl>=0?'+':'')+fmt(pnl)} SAR (${p}%)\nGap remaining: ${fmt(Math.max(0,GOAL-tv))} SAR\n${'═'.repeat(40)}\nTop Growth Performers:\n${top.map(h=>`  ${h.type} ${h.sym} (${STRAT[h.strat]?.lbl||'—'}): ${pct(h.price,h.cost)>=0?'+':''}${pct(h.price,h.cost)}%`).join('\n')}\n${'═'.repeat(40)}\nPWOS AI Analysis:\n${ai}\n${'═'.repeat(40)}\nStrategy: Growth 35% | Value 30% | Income 25% | Tactical max 10%\n⚠️ For analytical purposes only`.trim();
+  return { subj, body };
+}
+async function manualEmail() {
+  const to = CFG.email || document.getElementById('gTo')?.value?.trim();
+  if (!to) { st('setSt','⚠️ Add Gmail first','err'); nav('set'); return; }
+  const { subj, body } = await buildReport();
+  window.open(`mailto:${to}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`);
+  log(`📧 Report sent to Gmail — ${now()}`);
+}
+
+// ─── TELEGRAM ────────────────────────────────────────────────────
+async function sendTg(msg) { if (!CFG.tgTok||!CFG.tgChat) return; try { await fetch(`https://api.telegram.org/bot${CFG.tgTok}/sendMessage`,{method:'POST',headers:{'Content-Type':'application/json; charset=utf-8'},body:JSON.stringify({chat_id:CFG.tgChat,text:msg})}); } catch {} }
+function tgTest() {
+  const tok = document.getElementById('tgTok').value.trim()||CFG.tgTok, cid = document.getElementById('tgId').value.trim()||CFG.tgChat;
+  if (!tok||!cid) { st('tgSt','⚠️ Enter Token + Chat ID','err'); return; }
+  CFG.tgTok=tok; CFG.tgChat=cid; saveCFG();
+  fetch(`https://api.telegram.org/bot${tok}/sendMessage`,{method:'POST',headers:{'Content-Type':'application/json; charset=utf-8'},body:JSON.stringify({chat_id:cid,text:`✅ PWOS Connected!\n💰 ${fmt(calcP().tv)} SAR\n📈 ${calcP().prog}% of 20M goal`})})
+  .then(r=>r.json()).then(d=>st('tgSt',d.ok?'✓ Sent!':'✗ '+d.description,d.ok?'ok':'err')).catch(()=>st('tgSt','✗ Error','err'));
+}
+
+// ─── AI CHAT ─────────────────────────────────────────────────────
+let chatHistory = [];
+function qAsk(q) { document.getElementById('chatQ').value = q; doChat(); }
+async function doChat() {
+  const inp = document.getElementById('chatQ'), q = inp.value.trim(); if (!q) return;
+  if (!gAnt()) { addMsg('a','⚠️ Add Anthropic key in Settings'); return; }
+  inp.value = ''; document.getElementById('chatEmp')?.remove();
+  addMsg('u', q); addMsg('a','⟳ Analyzing...','ldd');
+  chatHistory.push({role:'user', content:q});
+  const { tv, pct: p, prog } = calcP();
+  const _ck = gAnt().replace(/[^\x20-\x7E]/g, '');
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json; charset=utf-8','x-api-key':_ck,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:800,
+        system:`You are the PWOS AI Advisor for Majed Al-Akkas. PWOS framework: Growth 35% first, Value 30%, Income 25%, Tactical max 10%.
+Portfolio: ${fmt(tv)} SAR (${prog}% of 20M SAR goal, P&L: ${p}%).
+Live prices: ${snp()}.
+Goal: 20M SAR in 8 years, 100K SAR/month passive income.
+Reply in Arabic, concise and practical, always link advice to PWOS framework.`,
+        messages: chatHistory
+      })
+    });
+    const d = await res.json(); const reply = d.content?.[0]?.text || 'عذراً حدث خطأ.';
+    document.querySelector('.ldd')?.remove(); addMsg('a', reply);
+    chatHistory.push({role:'assistant', content:reply});
+  } catch(e) { 
+    document.querySelector('.ldd')?.remove(); 
+    const em = e.message.includes('Failed to fetch') ? 'تحقق من API Key في الإعدادات — Settings → Anthropic Key' : e.message;
+    addMsg('a','⚠️ ' + em); 
+  }
+}
+function addMsg(r, t, cls='') {
+  const el = document.getElementById('chatEl'), d = document.createElement('div');
+  d.className = `msg ${r==='u'?'u':'a'} ${cls}`;
+  d.innerHTML = `<div class="bbl">${t}</div>`;
+  el.appendChild(d); el.scrollTop = el.scrollHeight;
+}
+
+// ─── SETUP ───────────────────────────────────────────────────────
+function finishSetup() {
+  const ak = document.getElementById('su-ant').value.trim().replace(/[^\x20-\x7E]/g, '');
+  const tk = document.getElementById('su-td').value.trim().replace(/[^\x20-\x7E]/g, '');
+  const em = document.getElementById('su-em').value.trim();
+  if (!ak && !tk) { document.getElementById('su-err').textContent = '⚠️ Enter at least one API key to continue'; return; }
+  if (ak) CFG.ant = ak;
+  if (tk) CFG.td  = tk;
+  if (em) CFG.email = em;
+  saveCFG(); // Save immediately to localStorage
+  document.getElementById('setup').style.display = 'none';
+  loadSettings(); // Populate settings page fields
+  startup();
+}
+
+// ─── STARTUP ─────────────────────────────────────────────────────
+async function startup() {
+  const setS = i => ['ss1','ss2','ss3','ss4','ss5'].forEach((s,j) => {
+    const el = document.getElementById(s);
+    if (j < i) el.className = 'sst done'; else if (j === i) el.className = 'sst live'; else el.className = 'sst';
+  });
+  setS(0); render(); renderMkt(); await delay(600);
+  setS(1);
+  if (gTD()) await fetchPrices();
+  else { log('⚠️ No Twelve Data key — using cached prices'); await delay(500); }
+  setS(2); calcRisk(); await delay(400);
+  setS(3);
+  if (gAnt()) await genOpps(true);
+  else document.getElementById('oppsEl').innerHTML = `<div style="text-align:center;padding:28px;color:var(--t3)"><div style="font-size:26px;margin-bottom:8px">🔑</div><div style="font-size:11px;font-family:var(--en)">Add Anthropic key for AI opportunities</div></div>`;
+  await delay(300); setS(4); document.getElementById('ss5').className = 'sst done'; await delay(400);
+  document.getElementById('splash').classList.add('out');
+  setTimeout(() => document.getElementById('splash').style.display = 'none', 600);
+  if (CFG.tgTok && CFG.tgChat) { const { tv, prog } = calcP(); sendTg(`🌅 PWOS Morning Briefing — Majed\n💰 ${fmt(tv)} SAR\n📈 ${prog}% of 20M goal\nStrategy: Growth 35% First`); }
+  log('🚀 PWOS system started');
+}
+
+const delay = ms => new Promise(r => setTimeout(r, ms));
+setInterval(() => { const el = document.getElementById('hClk'); if (el) el.textContent = new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}); }, 1000);
+
+// ─── INIT ────────────────────────────────────────────────────────
+// Safe DOM-ready event listeners
+document.addEventListener('DOMContentLoaded', function() {
+  const em = document.getElementById('editModal');
+  if (em) em.addEventListener('click', function(e) {
+    if (e.target === this) closeEditModal();
+  });
+});
+loadSettings(); render();
+if (!gAnt() && !gTD()) {
+  document.getElementById('splash').style.display = 'none';
+  document.getElementById('setup').style.display = 'block';
+} else {
+  startup();
+}
+
+// ══════════════════════════════════════════════════════════════════
+// EDIT POSITION MODAL
+// ══════════════════════════════════════════════════════════════════
+let editModalType = '🇸🇦';
+
+function openEditModal(id) {
+  const h = H.find(h => h.id === id); if (!h) return;
+  document.getElementById('em-id').value     = id;
+  document.getElementById('em-sym').value    = h.sym;
+  document.getElementById('em-name').value   = h.name;
+  document.getElementById('em-shares').value = h.shares;
+  document.getElementById('em-cost').value   = h.cost;
+  document.getElementById('em-price').value  = h.price;
+  document.getElementById('em-div').value    = h.div || 0;
+  document.getElementById('em-strat').value  = h.strat || 'Growth';
+  // Show live dividend data if available
+  const divLive = document.getElementById('em-div-live');
+  const datesRow = document.getElementById('em-dates-row');
+  const exEl = document.getElementById('em-exdate');
+  const payEl = document.getElementById('em-paydate');
+  if (divLive) divLive.textContent = h.div > 0 ? `(live: ${h.div.toFixed(2)}% from API)` : '';
+  if (h.exDate && datesRow) {
+    datesRow.style.display = 'block';
+    if (exEl) exEl.textContent = h.exDate;
+    if (payEl) payEl.textContent = h.payDate || '—';
+  } else if (datesRow) { datesRow.style.display = 'none'; }
+  // Set type buttons
+  editModalType = h.type;
+  document.querySelectorAll('.type-opt').forEach(btn => {
+    btn.classList.toggle('on', btn.textContent.trim() === h.type);
+  });
+  document.getElementById('editModal').classList.add('on');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeEditModal() {
+  document.getElementById('editModal').classList.remove('on');
+  document.body.style.overflow = '';
+}
+
+function setEditType(type, btn) {
+  editModalType = type;
+  document.querySelectorAll('.type-opt').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+}
+
+function saveEditModal() {
+  const id      = parseInt(document.getElementById('em-id').value);
+  const sym     = document.getElementById('em-sym').value.trim().toUpperCase();
+  const name    = document.getElementById('em-name').value.trim();
+  const shares  = parseFloat(document.getElementById('em-shares').value);
+  const cost    = parseFloat(document.getElementById('em-cost').value);
+  const price   = parseFloat(document.getElementById('em-price').value);
+  const div     = parseFloat(document.getElementById('em-div').value) || 0;
+  const strat   = document.getElementById('em-strat').value;
+  const type    = editModalType;
+
+  if (!sym || !shares || !cost || !price) {
+    alert('Please fill: Symbol, Shares, Buy Price, Current Price');
+    return;
+  }
+
+  const cur = (type === '🇺🇸' || type === '🥇' || type === '🌍') ? 'USD' : 'SAR';
+  H = H.map(h => h.id === id
+    ? { ...h, sym, name: name||sym, shares, cost, price, div, strat, type, cur }
+    : h
+  );
+  saveH(); render();
+  closeEditModal();
+  log(`✏️ ${sym} updated`);
+}
+
+function deleteFromModal() {
+  const id = parseInt(document.getElementById('em-id').value);
+  const h = H.find(h => h.id === id);
+  if (!h) return;
+  if (!confirm(`Delete ${h.sym} — ${h.name}?`)) return;
+  H = H.filter(h => h.id !== id);
+  saveH(); render();
+  closeEditModal();
+  log(`🗑 ${h.sym} deleted`);
+}
+
+// Close modal on overlay click
+document.getElementById('editModal').addEventListener('click', function(e) {
+  if (e.target === this) closeEditModal();
+});
+
+// Modal overlay click to close - moved to init block for DOM safety
+
+</script>
+
+<!-- ════ EDIT POSITION MODAL ════ -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <div class="modal-hd">
+      <div class="modal-title">Edit Position</div>
+      <button class="modal-close" onclick="closeEditModal()">✕ Close</button>
+    </div>
+
+    <div class="modal-field">
+      <div class="modal-lbl">SYMBOL <span style="color:var(--t3);font-size:9px">e.g. MSFT · 1120.SR</span></div>
+      <input id="em-sym" class="modal-inp" placeholder="SYMBOL" style="text-transform:uppercase">
+    </div>
+
+    <div class="modal-field">
+      <div class="modal-lbl">NAME (Arabic or English)</div>
+      <input id="em-name" class="modal-inp" placeholder="Company name" style="font-family:var(--ar)">
+    </div>
+
+    <div class="modal-field">
+      <div class="modal-lbl">SHARES / UNITS</div>
+      <input id="em-shares" class="modal-inp" type="number" placeholder="0" step="any">
+    </div>
+
+    <div class="modal-field">
+      <div class="modal-lbl">BUY PRICE (average cost)</div>
+      <input id="em-cost" class="modal-inp" type="number" placeholder="0.00" step="any">
+    </div>
+
+    <div class="modal-field">
+      <div class="modal-lbl">CURRENT PRICE</div>
+      <input id="em-price" class="modal-inp" type="number" placeholder="0.00" step="any">
+    </div>
+
+    <div class="modal-field">
+      <div class="modal-lbl">DIV YIELD % (annual) <span id="em-div-live" style="color:var(--emerald);font-size:9px"></span></div>
+      <input id="em-div" class="modal-inp" type="number" placeholder="0.0" step="0.1" min="0">
+    </div>
+    <div class="modal-field" id="em-dates-row" style="display:none">
+      <div class="modal-lbl">DIVIDEND DATES (from Twelve Data)</div>
+      <div style="background:var(--s0);border-radius:var(--r);padding:9px 12px;font-family:var(--mono);font-size:11px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+          <span style="color:var(--t2)">Ex-Date</span>
+          <span id="em-exdate" style="color:var(--gold)">—</span>
+        </div>
+        <div style="display:flex;justify-content:space-between">
+          <span style="color:var(--t2)">Pay Date</span>
+          <span id="em-paydate" style="color:var(--emerald)">—</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-field">
+      <div class="modal-lbl">MARKET TYPE</div>
+      <div class="type-grid" id="em-type-grid">
+        <button class="type-opt" onclick="setEditType('🇸🇦',this)">🇸🇦</button>
+        <button class="type-opt" onclick="setEditType('🇺🇸',this)">🇺🇸</button>
+        <button class="type-opt" onclick="setEditType('🥇',this)">🥇</button>
+        <button class="type-opt" onclick="setEditType('🌍',this)">🌍</button>
+        <button class="type-opt" onclick="setEditType('💵',this)">💵</button>
+      </div>
+    </div>
+
+    <div class="modal-field">
+      <div class="modal-lbl">PWOS STRATEGY</div>
+      <select id="em-strat" class="modal-sel">
+        <option value="Growth">🚀 Growth (35% target)</option>
+        <option value="Value">💎 Value (30% target)</option>
+        <option value="Income">💰 Income (25% target)</option>
+        <option value="Core">⭐ Core (long-term hold)</option>
+        <option value="Tactical">⚡ Tactical (max 10%)</option>
+        <option value="Cash">💵 Cash</option>
+      </select>
+    </div>
+
+    <input type="hidden" id="em-id">
+
+    <div class="modal-btns">
+      <button class="modal-save" onclick="saveEditModal()">💾 SAVE CHANGES</button>
+      <button class="modal-del" onclick="deleteFromModal()">🗑 DELETE</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
